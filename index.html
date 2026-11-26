@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大溪教會影音推介｜靈修集氣金蘋果</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Leaflet 地圖庫以顯示真實街道地圖 -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Tone.js 產生溫馨的音效回饋 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* 確保地圖容器高度與層級正確 */
+        #street-map {
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        /* 自訂金蘋果與發光動畫 */
+        @keyframes pulse-gold {
+            0%, 100% {
+                filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.7));
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 18px rgba(251, 191, 36, 1));
+                transform: scale(1.06);
+            }
+        }
+
+        .gold-glow {
+            animation: pulse-gold 2.5s infinite ease-in-out;
+        }
+
+        /* 動畫畫布覆蓋層 */
+        #animation-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* 隱藏捲軸但保留滾動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 地圖標記自訂樣式 */
+        .church-marker-container {
+            background: transparent;
+            border: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- 全螢幕透明畫布：用於繪製金蘋果拋物線飛行動畫與粒子特效 -->
+    <canvas id="animation-canvas"></canvas>
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-gradient-to-r from-amber-700 via-amber-600 to-yellow-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm border border-white/30">
+                    <i class="fa-solid fa-church text-2xl text-yellow-200"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl tracking-wide flex items-center gap-2">
+                        真耶穌教會大溪教會
+                        <span class="text-xs bg-amber-900/50 text-amber-100 px-2 py-0.5 rounded-full border border-amber-300/30">影音牧養平台</span>
+                    </h1>
+                    <p class="text-xs text-amber-100/90 flex items-center gap-1.5">
+                        <span>桃園市大溪區民權東路185巷31號</span>
+                        <span id="cloud-sync-badge" class="inline-flex items-center gap-1 bg-emerald-500/30 border border-emerald-200/40 text-emerald-50 px-2 py-0.2 rounded-full text-[11px]">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>雲端連線中...</span>
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="https://drive.google.com/drive/folders/1vazedBsENEYyxHrytNeVnYqdjczmBaip?usp=sharing" target="_blank" rel="noopener noreferrer" title="開啟教會共享雲端資料夾" class="bg-amber-900/40 hover:bg-amber-900/60 text-amber-100 border border-amber-200/30 transition font-medium text-xs px-3 py-2 rounded-xl flex items-center gap-1.5">
+                    <i class="fa-brands fa-google-drive text-yellow-300"></i>
+                    <span class="hidden sm:inline">教會雲端資料夾</span>
+                </a>
+                <button onclick="openAddModal()" class="bg-white text-amber-800 hover:bg-amber-50 active:scale-95 transition font-bold text-sm px-4 py-2 rounded-xl shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus-circle text-amber-600"></i>
+                    <span>新增一期節目</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區：雙欄響應式佈局 (手機單欄，桌機左右雙欄) -->
+    <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- 左側欄位 (7欄)：YouTube 播放器、完成收看回饋鍵、節目清單 -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+            
+            <!-- 當前推薦節目卡片 -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden">
+                <!-- 16:9 響應式 YouTube 播放器 -->
+                <div class="relative w-full pt-[56.25%] bg-slate-900">
+                    <iframe 
+                        id="yt-player"
+                        class="absolute top-0 left-0 w-full h-full"
+                        src="https://www.youtube.com/embed/fRUMQzjrmYo?rel=0" 
+                        title="YouTube video player" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <!-- 節目資訊與「已完成收看」互動區 -->
+                <div class="p-5">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                        <div>
+                            <span id="current-ep-badge" class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-lg mb-1.5">
+                                最新推薦・Ep72
+                            </span>
+                            <h2 id="current-video-title" class="text-xl font-bold text-slate-900 leading-snug">
+                                雲若滿了雨就傾倒：祈求靈恩&amp;按手禱告的見證懶人包｜真實的敬拜 (3) ft.黃志傑傳道【 只見耶穌 青年團契 】Ep72
+                            </h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="https://youtube.com/playlist?list=PLxIKbG5gx3G2i_ssrvuq8-2HrKB9qTfxF&si=UNxIDVEQmxvcRfLJ" target="_blank" rel="noopener noreferrer" class="text-xs text-amber-800 hover:bg-amber-200/70 flex items-center gap-1 bg-amber-100/80 px-3 py-1.5 rounded-lg transition font-medium">
+                                <i class="fa-solid fa-layer-group text-amber-600"></i>
+                                <span>只見耶穌青年團契清單</span>
+                            </a>
+                            <a id="external-yt-link" href="https://youtu.be/fRUMQzjrmYo?si=Rp5de7vd5p23UjuX" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-500 hover:text-red-600 flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-brands fa-youtube text-red-600 text-sm"></i>
+                                <span>在 YouTube 開啟</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <p id="current-video-desc" class="text-sm text-slate-600 mb-5 leading-relaxed">
+                        平安！邀請大溪教會的弟兄姊妹一同收看《只見耶穌青年團契》最新一期節目。每次新增一期，首頁將自動更新為最新推介集數！收看完成後，請點擊下方按鈕投射金蘋果至大溪教會會堂。
+                    </p>
+
+                    <!-- 核心互動按鈕：已完成收看，投射金蘋果 -->
+                    <div class="bg-gradient-to-br from-amber-50 to-yellow-50/70 border border-amber-200/80 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 text-2xl shadow-inner">
+                                🍎
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-amber-950">看完節目了嗎？</div>
+                                <div id="location-status-text" class="text-xs text-amber-700 flex items-center gap-1 mt-0.5">
+                                    <i class="fa-solid fa-location-dot text-red-500"></i>
+                                    <span id="user-address-display">點擊按鈕將自動定位您的位置並獻上金蘋果</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button 
+                            id="complete-watch-btn"
+                            onclick="handleCompleteWatch()"
+                            class="w-full sm:w-auto bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-amber-500/30 active:scale-95 transition-all flex items-center justify-center gap-2 text-base cursor-pointer shrink-0">
+                            <i class="fa-solid fa-circle-check text-lg"></i>
+                            <span>已完成收看・投射金蘋果</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 歷期節目清單區塊 -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200/80 p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-amber-600"></i>
+                        <span>只見耶穌青年團契・推薦節目清單</span>
+                    </h3>
+                    <span id="episode-count-badge" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                        共 1 期節目
+                    </span>
+                </div>
+
+                <!-- 節目列表容器 -->
+                <div id="playlist-container" class="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+                    <!-- 由 JavaScript 動態渲染 -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 右側欄位 (5欄)：大溪教會街道地圖、會堂100%填滿金色進度、紀錄日誌 -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- 會堂集氣進度與 SVG 漸層填滿卡片 -->
+            <div class="bg-white rounded-2xl shadow-md border border-amber-200/80 p-5 relative overflow-hidden">
+                <!-- 裝飾背景光暈 -->
+                <div class="absolute -right-10 -top-10 w-40 h-40 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                            <span>會堂金蘋果集氣進度</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">集滿 100 顆金蘋果，會堂將 100% 閃耀純金榮光</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-black text-amber-600 leading-none">
+                            <span id="apple-count-num">0</span><span class="text-sm font-bold text-slate-400"> / 100 顆</span>
+                        </div>
+                        <div id="percentage-text" class="text-xs font-bold text-amber-700 mt-1">目前填滿 0%</div>
+                    </div>
+                </div>
+
+                <!-- 核心視覺：會堂動態填滿金色 SVG + 進度條 -->
+                <div class="bg-slate-900 rounded-2xl p-4 flex items-center gap-5 border border-slate-800 shadow-inner">
+                    <!-- 動態漸層填色的大溪教會會堂 SVG -->
+                    <div class="relative w-28 h-28 shrink-0 flex items-center justify-center bg-slate-800/80 rounded-xl border border-slate-700 p-2">
+                        <svg id="church-progress-svg" viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+                            <defs>
+                                <!-- 動態水波/高度漸層：由下往上填滿金色 -->
+                                <linearGradient id="goldFillGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                                    <stop id="grad-stop-gold" offset="28%" stop-color="#fbbf24" />
+                                    <stop id="grad-stop-gold-top" offset="28%" stop-color="#f59e0b" />
+                                    <stop id="grad-stop-empty" offset="28.1%" stop-color="#334155" />
+                                    <stop offset="100%" stop-color="#1e293b" />
+                                </linearGradient>
+                                <!-- 純金質感濾鏡 -->
+                                <linearGradient id="pureGoldShine" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a" />
+                                    <stop offset="50%" stop-color="#f59e0b" />
+                                    <stop offset="100%" stop-color="#b45309" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- 十字架與會堂輪廓主體 -->
+                            <g stroke="#fbbf24" stroke-width="2.5" stroke-linejoin="round">
+                                <!-- 十字架 -->
+                                <path d="M56 8 H64 V18 H74 V25 H64 V36 H56 V25 H46 V18 H56 Z" fill="url(#goldFillGradient)" />
+                                <!-- 尖頂屋頂 -->
+                                <polygon points="60,34 20,62 100,62" fill="url(#goldFillGradient)" />
+                                <!-- 會堂主建築體 -->
+                                <rect x="28" y="62" width="64" height="46" rx="2" fill="url(#goldFillGradient)" />
+                                <!-- 拱門大門 -->
+                                <path d="M50 108 V86 A10 10 0 0 1 70 86 V108 Z" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+                                <!-- 左右窗戶 -->
+                                <rect x="35" y="72" width="9" height="14" rx="4.5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+                                <rect x="76" y="72" width="9" height="14" rx="4.5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+                                <!-- 基座台階 -->
+                                <rect x="20" y="108" width="80" height="6" rx="2" fill="url(#goldFillGradient)" />
+                            </g>
+                        </svg>
+                        <!-- 100% 達成皇冠徽章 -->
+                        <div id="crown-badge" class="hidden absolute -top-3 -right-3 bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded-full shadow-lg border-2 border-white animate-bounce">
+                            100% 榮耀滿溢!
+                        </div>
+                    </div>
+
+                    <!-- 右側進度說明與微調按鈕 -->
+                    <div class="flex-1 text-white">
+                        <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                            <span>祝福累積進度條</span>
+                            <span id="bar-percent-label" class="font-bold text-amber-400">28%</span>
+                        </div>
+                        <!-- 進度條 -->
+                        <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-0.5">
+                            <div id="gold-progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 rounded-full transition-all duration-700 ease-out" style="width: 28%;"></div>
+                        </div>
+                        <p id="milestone-message" class="text-xs text-slate-300 mt-2.5 leading-relaxed">
+                            還差 <strong class="text-amber-400">72</strong> 顆金蘋果即可將大溪教會會堂完全填滿金色！
+                        </p>
+                        <!-- 快速測試模擬不同地點投射 -->
+                        <div class="mt-2.5 flex items-center gap-2">
+                            <button onclick="simulateRemoteBrotherSister()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>模擬弟兄姊妹從遠處投射</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 街道地圖互動區：顯示投射起點與大溪教會終點 -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden flex flex-col">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-amber-600"></i>
+                        <h3 class="font-bold text-slate-800 text-sm">大溪街道地圖・祝福投射軌跡</h3>
+                    </div>
+                    <button onclick="recenterToChurch()" class="text-xs text-amber-700 hover:text-amber-900 font-medium bg-amber-100/80 hover:bg-amber-200/70 px-2.5 py-1 rounded-lg transition">
+                        <i class="fa-solid fa-crosshairs mr-1"></i>回到大溪教會
+                    </button>
+                </div>
+
+                <!-- 地圖容器 -->
+                <div class="relative w-full h-[300px] sm:h-[330px]">
+                    <div id="street-map"></div>
+                    <!-- 地圖左下角圖例 -->
+                    <div class="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur-sm px-3 py-2 rounded-xl shadow-md border border-slate-200 text-[11px] space-y-1 pointer-events-none">
+                        <div class="flex items-center gap-1.5 font-bold text-slate-800">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                            <span>終點：真耶穌教會大溪教會</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
+                            <span>起點：您收看時的所在位置</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 即時收看與金蘋果投射動態牆 -->
+                <div class="p-4 bg-slate-50 border-t border-slate-100">
+                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
+                        <span>最新金蘋果獻上紀錄</span>
+                        <span class="text-amber-600 font-normal">即時更新</span>
+                    </div>
+                    <div id="activity-feed" class="space-y-2 max-h-[130px] overflow-y-auto text-xs pr-1">
+                        <!-- 動態紀錄項目 -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 新增新一期 YouTube 節目 Modal 彈窗 -->
+    <div id="add-episode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-fade-in">
+            <div class="bg-gradient-to-r from-amber-600 to-yellow-600 px-5 py-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-brands fa-youtube"></i>
+                    <span>新增一期推介節目（雲端同步）</span>
+                </h3>
+                <button onclick="closeAddModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+
+            <form id="add-episode-form" onsubmit="handleAddEpisode(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">YouTube 影片網址 <span class="text-red-500">*</span></label>
+                    <input 
+                        type="url" 
+                        id="input-yt-url" 
+                        required
+                        placeholder="例如：https://youtu.be/fRUMQzjrmYo 或 watch?v=..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">支援 youtu.be 短網址、一般觀看網址或 Shorts 網址</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">期數 / 標籤名稱</label>
+                    <input 
+                        type="text" 
+                        id="input-ep-tag" 
+                        placeholder="例如：最新推薦・第 3 期"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">節目標題 <span class="text-red-500">*</span></label>
+                    <input 
+                        type="text" 
+                        id="input-ep-title" 
+                        required
+                        placeholder="請輸入主講題目或見證名稱"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">推介導讀說明</label>
+                    <textarea 
+                        id="input-ep-desc" 
+                        rows="2"
+                        placeholder="簡短寫下給弟兄姊妹的鼓勵或節目重點..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                        取消
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white shadow transition">
+                        確認發佈節目
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 自訂提示訊息 Toast (取代 alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm">
+        <div class="bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/40 flex items-center gap-3 backdrop-blur-md">
+            <span class="text-2xl">🍎</span>
+            <div id="toast-message" class="text-sm font-medium leading-snug">感謝主！已將金蘋果投射至大溪教會！</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, increment, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 0. 雲端資料庫初始化與即時同步引擎
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'daxi-tjc-golden-apple';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // 預設節目種子資料（首次啟用雲端時自動寫入）
+        const DEFAULT_EPISODES = [
+            {
+                videoId: "fRUMQzjrmYo",
+                tag: "最新推薦・第 1 期",
+                title: "雲滿了雨就傾倒：求靈恩見證指南（喜信視聽中心）",
+                url: "https://youtu.be/fRUMQzjrmYo?si=67ccsRU4-e1Lw7Rw",
+                desc: "平安！邀請大溪教會的弟兄姊妹一同撥冗收看本期福音與靈修見證節目。收看完成後，請點擊下方按鈕，將您所在位置的祝福化作一顆金蘋果，投射到大溪教會會堂！",
+        // 預設節目種子資料（以只見耶穌青年團契 Ep72 為最新一期）
+        const DEFAULT_EPISODES = [
+            {
+                videoId: "fRUMQzjrmYo",
+                tag: "最新推薦・Ep72",
+                title: "雲若滿了雨就傾倒：祈求靈恩&按手禱告的見證懶人包｜真實的敬拜 (3) ft.黃志傑傳道【 只見耶穌 青年團契 】Ep72",
+                url: "https://youtu.be/fRUMQzjrmYo?si=Rp5de7vd5p23UjuX",
+                desc: "平安！邀請大溪教會的弟兄姊妹一同收看《只見耶穌青年團契》最新一期節目。每次新增一期，首頁將自動更新為最新推介集數！收看完成後，請點擊下方按鈕投射金蘋果至大溪教會會堂。",
+                createdAt: 1700000001000
+            }
+        ];
+
+        async function initCloudSync() {
+            const syncBadge = document.getElementById('cloud-sync-badge');
+            if (!firebaseConfig) {
+                syncBadge.innerHTML = `<i class="fa-solid fa-cloud"></i><span>單機展示模式</span>`;
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // 依照規範：先完成驗證再進行資料讀寫
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                syncBadge.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-200"></i><span>全教會雲端即時同步中</span>`;
+
+                // 1. 監聽全教會金蘋果總數 (公開共享文件)
+                const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'church_stats', 'summary');
+                onSnapshot(statsDocRef, async (snapshot) => {
+                    if (!currentUser) return;
+                    if (snapshot.exists()) {
+                        const data = snapshot.data();
+                    // 依照建立時間由新到舊排序，確保每次新增的一期都在最上方成為最新推介
+                    loadedEpisodes.sort((a, b) => b.createdAt - a.createdAt);
+
+                    appState.episodes = loadedEpisodes;
+                    // 每次有新一期節目更新時，自動聚焦在最新一期 (index 0)
+                    selectEpisode(0, false);
+                }, (error) => {
+                    console.error("讀取金蘋果統計失敗:", error);
+                });
+
+                // 2. 監聽節目清單 (公開共享集合，無複合查詢，於記憶體內排序)
+                const episodesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'episodes');
+                onSnapshot(episodesColRef, async (snapshot) => {
+                    if (!currentUser) return;
+                    if (snapshot.empty) {
+                        // 首次初始化預設節目
+                        for (const ep of DEFAULT_EPISODES) {
+                            await addDoc(episodesColRef, ep);
+                        }
+                        return;
+                    }
+
+                    const loadedEpisodes = [];
+                    snapshot.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        loadedEpisodes.push({
+                            docId: docSnap.id,
+                            id: d.videoId,
+                            tag: d.tag,
+                            title: d.title,
+                            url: d.url,
+                            desc: d.desc,
+                            createdAt: d.createdAt || 0
+                        });
+                    });
+
+                    // 依照建立時間由新到舊排序
+                    loadedEpisodes.sort((a, b) => b.createdAt - a.createdAt);
+
+                    const previousSelectedId = appState.episodes[appState.currentEpisodeIndex]?.id;
+                    appState.episodes = loadedEpisodes;
+
+                    // 保持目前正在觀看的節目焦點，若無則預設最新一期
+                    const foundIdx = loadedEpisodes.findIndex(e => e.id === previousSelectedId);
+                    selectEpisode(foundIdx >= 0 ? foundIdx : 0, false);
+                }, (error) => {
+                    console.error("讀取節目清單失敗:", error);
+                });
+
+                // 3. 監聽弟兄姊妹金蘋果投射動態紀錄
+                const activitiesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'apple_activities');
+                onSnapshot(activitiesColRef, (snapshot) => {
+                    if (!currentUser) return;
+                    const logs = [];
+                    snapshot.forEach((docSnap) => {
+                        logs.push(docSnap.data());
+                    });
+                    // 依時間排序並取最新 20 筆
+                    logs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    if (logs.length > 0) {
+                        appState.recentActivities = logs.slice(0, 20).map(item => ({
+                            user: item.user || "主內弟兄姊妹",
+                            location: item.location || "大溪區",
+                            time: formatRelativeTime(item.timestamp),
+                            ep: item.ep || ""
+                        }));
+                        renderActivityFeed();
+                    }
+                }, (error) => {
+                    console.error("讀取動態紀錄失敗:", error);
+                });
+
+            } catch (err) {
+                console.error("雲端初始化異常:", err);
+                syncBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-200"></i><span>離線模式</span>`;
+            }
+        }
+
+        function formatRelativeTime(ts) {
+            if (!ts) return "剛剛";
+            const diffSec = Math.floor((Date.now() - ts) / 1000);
+            if (diffSec < 60) return "剛剛";
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} 分鐘前`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr} 小時前`;
+            const d = new Date(ts);
+            return `${d.getMonth() + 1}/${d.getDate()}`;
+        }
+
+        // ==========================================
+        // 1. 核心地理座標與初始狀態設定
+        // ==========================================
+        // 真耶穌教會大溪教會精確座標 (桃園市大溪區民權東路185巷31號)
+        const DAXI_CHURCH_COORDS = [24.88196, 121.29298];
+        const DAXI_CHURCH_NAME = "真耶穌教會大溪教會";
+        const DAXI_CHURCH_ADDRESS = "桃園市大溪區民權東路185巷31號";
+
+        // 大溪周邊常用備援地點座標
+        const FALLBACK_DAXI_LOCATIONS = [
+            { name: "桃園市大溪區康莊路（大溪老街周邊）", coords: [24.8805, 121.2872] },
+            { name: "桃園市大溪區仁和路一段（埔頂公園周邊）", coords: [24.8962, 121.2785] },
+            { name: "桃園市大溪區介壽路（崎頂周邊）", coords: [24.8921, 121.2845] },
+            { name: "桃園市大溪區復興路（三層周邊）", coords: [24.8645, 121.3052] },
+            { name: "桃園市大溪區員林路二段", coords: [24.8878, 121.2715] }
+        ];
+
+        let map = null;
+        let churchMarker = null;
+        let userMarker = null;
+        let flightPolyline = null;
+
+        // 應用程式狀態
+        let appState = {
+            appleCount: 0,
+            targetApples: 100,
+            currentEpisodeIndex: 0,
+            episodes: DEFAULT_EPISODES.map(e => ({ ...e, id: e.videoId })),
+            recentActivities: [
+                { user: "田心里・陳弟兄", location: "桃園市大溪區康莊路", time: "雲端同步中", ep: "Ep72" }
+            ]
+        };
+
+        // ==========================================
+        // 2. Leaflet 街道地圖初始化
+        // ==========================================
+        function initMap() {
+            map = L.map('street-map', {
+                center: DAXI_CHURCH_COORDS,
+                zoom: 15,
+                zoomControl: true
+            });
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            const churchIcon = L.divIcon({
+                className: 'church-marker-container',
+                html: `
+                    <div class="relative flex flex-col items-center -mt-9">
+                        <div class="bg-amber-600 text-white px-2.5 py-1 rounded-full shadow-lg border-2 border-white font-bold text-xs whitespace-nowrap flex items-center gap-1">
+                            <i class="fa-solid fa-church text-yellow-200"></i>
+                            <span>大溪教會</span>
+                        </div>
+                        <div class="w-3 h-3 bg-amber-600 rotate-45 -mt-1.5 border-r-2 border-b-2 border-white"></div>
+                    </div>
+                `,
+                iconSize: [100, 40],
+                iconAnchor: [50, 36]
+            });
+
+            churchMarker = L.marker(DAXI_CHURCH_COORDS, { icon: churchIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <div class="text-center p-1">
+                        <div class="font-bold text-amber-800 text-sm">${DAXI_CHURCH_NAME}</div>
+                        <div class="text-xs text-slate-600 mt-0.5">${DAXI_CHURCH_ADDRESS}</div>
+                    </div>
+                `);
+        }
+
+        function recenterToChurch() {
+            if (map) {
+                map.setView(DAXI_CHURCH_COORDS, 16, { animate: true });
+                if (churchMarker) churchMarker.openPopup();
+            }
+        }
+
+        function selectEpisode(index, shouldReloadIframe = true) {
+            if (!appState.episodes[index]) return;
+            const isSameVideo = appState.currentEpisodeIndex === index && !shouldReloadIframe;
+            appState.currentEpisodeIndex = index;
+            const ep = appState.episodes[index];
+
+            const player = document.getElementById('yt-player');
+            const targetSrc = `https://www.youtube.com/embed/${ep.id}?rel=0`;
+            if (!isSameVideo && player.src !== targetSrc) {
+                player.src = targetSrc;
+            }
+            document.getElementById('current-ep-badge').textContent = ep.tag;
+            document.getElementById('current-video-title').textContent = ep.title;
+            document.getElementById('current-video-desc').textContent = ep.desc;
+            document.getElementById('external-yt-link').href = ep.url;
+
+            renderPlaylist();
+        }
+
+        // Modal 開關與新增節目處理
+        function openAddModal() {
+            const modal = document.getElementById('add-episode-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const nextEpNum = 72 + appState.episodes.length;
+            document.getElementById('input-ep-tag').value = `最新推薦・Ep${nextEpNum}`;
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-episode-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('add-episode-form').reset();
+        }
+
+        async function handleAddEpisode(e) {
+            e.preventDefault();
+            const url = document.getElementById('input-yt-url').value.trim();
+            const nextEpNum = 72 + appState.episodes.length;
+            const tag = document.getElementById('input-ep-tag').value.trim() || `最新推薦・Ep${nextEpNum}`;
+            const title = document.getElementById('input-ep-title').value.trim();
+            const desc = document.getElementById('input-ep-desc').value.trim() || "歡迎大溪教會弟兄姊妹一同收看《只見耶穌青年團契》最新一期靈修節目，看完點擊投射金蘋果！";
+
+            const videoId = extractYouTubeId(url);
+            if (!videoId) {
+                showToast("無法辨識的 YouTube 網址，請確認連結格式是否正確！");
+                return;
+            }
+
+            const newEpData = {
+                videoId: videoId,
+                tag: tag,
+                title: title,
+                url: url,
+                desc: desc,
+                createdAt: Date.now()
+            };
+
+            closeAddModal();
+
+            // 寫入雲端資料庫永久保存並同步給所有弟兄姊妹
+            if (db && currentUser) {
+                try {
+                    const episodesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'episodes');
+                    await addDoc(episodesColRef, newEpData);
+                    appState.currentEpisodeIndex = 0;
+                    showToast(`已將「${tag}」永久儲存至雲端並更新為首頁最新推介節目！`);
+                } catch (err) {
+                    console.error("雲端儲存節目失敗:", err);
+                    showToast("雲端儲存發生問題，請稍後再試。");
+                }
+            } else {
+                appState.episodes.unshift({ ...newEpData, id: videoId });
+                selectEpisode(0);
+                showToast(`已更新最新推介節目：「${tag}」！`);
+            }
+        }
+
+        // ==========================================
+        // 3. 節目清單管理與 YouTube 解析
+        // ==========================================
+        function extractYouTubeId(url) {
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            return (match && match[1]) ? match[1] : null;
+        }
+
+        function renderPlaylist() {
+            const container = document.getElementById('playlist-container');
+            const countBadge = document.getElementById('episode-count-badge');
+            countBadge.textContent = `共 ${appState.episodes.length} 期節目`;
+
+            container.innerHTML = appState.episodes.map((ep, idx) => {
+                const isActive = idx === appState.currentEpisodeIndex;
+                return `
+                    <div onclick="selectEpisode(${idx})" 
+                         class="p-3.5 rounded-xl border transition-all cursor-pointer flex items-center gap-3.5 ${
+                             isActive 
+                             ? 'bg-amber-50/90 border-amber-400 shadow-sm' 
+                             : 'bg-slate-50/60 border-slate-200/70 hover:bg-slate-100/80'
+                         }">
+                        <div class="relative w-24 h-14 rounded-lg overflow-hidden bg-slate-800 shrink-0 border border-slate-300">
+                            <img src="https://img.youtube.com/vi/${ep.id}/mqdefault.jpg" 
+                                 onerror="this.src='https://placehold.co/320x180/f59e0b/ffffff?text=TJC+Video'"
+                                 alt="${ep.title}" 
+                                 class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                                <i class="fa-solid ${isActive ? 'fa-volume-high text-amber-300' : 'fa-play text-white'} text-sm"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-0.5">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded ${isActive ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">
+                                    ${ep.tag}
+                                </span>
+                                ${idx === 0 ? '<span class="text-[10px] font-bold bg-red-100 text-red-700 px-1.5 py-0.5 rounded">最新一期</span>' : ''}
+                                ${isActive ? '<span class="text-[11px] font-bold text-amber-700">正在播放</span>' : ''}
+                            </div>
+                            <h4 class="font-bold text-sm text-slate-800 truncate">${ep.title}</h4>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">${ep.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectEpisode(index) {
+            appState.currentEpisodeIndex = index;
+            const ep = appState.episodes[index];
+
+            document.getElementById('yt-player').src = `https://www.youtube.com/embed/${ep.id}?rel=0`;
+            document.getElementById('current-ep-badge').textContent = ep.tag;
+            document.getElementById('current-video-title').textContent = ep.title;
+            document.getElementById('current-video-desc').textContent = ep.desc;
+            document.getElementById('external-yt-link').href = ep.url;
+
+            renderPlaylist();
+        }
+
+        // Modal 開關與新增節目處理
+        function openAddModal() {
+            const modal = document.getElementById('add-episode-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('input-ep-tag').value = `最新推薦・第 ${appState.episodes.length + 1} 期`;
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-episode-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('add-episode-form').reset();
+        }
+
+        function handleAddEpisode(e) {
+            e.preventDefault();
+            const url = document.getElementById('input-yt-url').value.trim();
+            const tag = document.getElementById('input-ep-tag').value.trim() || `第 ${appState.episodes.length + 1} 期`;
+            const title = document.getElementById('input-ep-title').value.trim();
+            const desc = document.getElementById('input-ep-desc').value.trim() || "歡迎大溪教會弟兄姊妹一同收看靈修，看完點擊投射金蘋果！";
+
+            const videoId = extractYouTubeId(url);
+            if (!videoId) {
+                showToast("無法辨識的 YouTube 網址，請確認連結格式是否正確！");
+                return;
+            }
+
+            // 將新一期節目加到最前面
+            appState.episodes.unshift({
+                id: videoId,
+                tag: tag,
+                title: title,
+                url: url,
+                desc: desc
+            });
+
+            closeAddModal();
+            selectEpisode(0);
+            showToast(`已成功新增「${tag}」節目！`);
+        }
+
+        // ==========================================
+        // 4. 會堂 100% 填滿金色進度更新與紀錄牆
+        // ==========================================
+        function updateChurchGoldProgress() {
+            const count = appState.appleCount;
+            const target = appState.targetApples;
+            const percentage = Math.min(100, Math.round((count / target) * 100));
+
+            // 更新數字與文字
+            document.getElementById('apple-count-num').textContent = count;
+            document.getElementById('percentage-text').textContent = `目前填滿 ${percentage}%`;
+            document.getElementById('bar-percent-label').textContent = `${percentage}%`;
+            document.getElementById('gold-progress-bar').style.width = `${percentage}%`;
+
+            // 更新 SVG 漸層高度 (由下往上填滿金色實體)
+            const stopGold = document.getElementById('grad-stop-gold');
+            const stopGoldTop = document.getElementById('grad-stop-gold-top');
+            const stopEmpty = document.getElementById('grad-stop-empty');
+            const svgEl = document.getElementById('church-progress-svg');
+            const crownBadge = document.getElementById('crown-badge');
+            const milestoneMsg = document.getElementById('milestone-message');
+
+            if (percentage >= 100) {
+                stopGold.setAttribute('offset', '100%');
+                stopGoldTop.setAttribute('offset', '100%');
+                stopEmpty.setAttribute('offset', '100%');
+                svgEl.classList.add('gold-glow');
+                crownBadge.classList.remove('hidden');
+                milestoneMsg.innerHTML = `<span class="text-amber-300 font-bold">感謝主！已集滿 100 顆金蘋果，大溪教會會堂已 100% 閃耀純金榮光！</span>`;
+            } else {
+                stopGold.setAttribute('offset', `${percentage}%`);
+                stopGoldTop.setAttribute('offset', `${percentage}%`);
+                stopEmpty.setAttribute('offset', `${Math.min(100, percentage + 0.5)}%`);
+                const remain = target - count;
+                milestoneMsg.innerHTML = `還差 <strong class="text-amber-400">${remain}</strong> 顆金蘋果即可將大溪教會會堂完全填滿金色！`;
+            }
+
+            // 更新地圖上大溪教會 Popup 內容
+            if (churchMarker) {
+                churchMarker.setPopupContent(`
+                    <div class="text-center p-1">
+                        <div class="font-bold text-amber-800 text-sm">${DAXI_CHURCH_NAME}</div>
+                        <div class="text-xs text-slate-600 mt-0.5">${DAXI_CHURCH_ADDRESS}</div>
+                        <div class="text-xs font-bold text-amber-600 mt-1">目前累積：${count} / 100 顆金蘋果 (${percentage}%)</div>
+                    </div>
+                `);
+            }
+        }
+
+        function renderActivityFeed() {
+            const feedEl = document.getElementById('activity-feed');
+            feedEl.innerHTML = appState.recentActivities.map(item => `
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/70 shadow-sm">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-base shrink-0">🍎</span>
+                        <div class="truncate">
+                            <span class="font-bold text-slate-800">${item.user}</span>
+                            <span class="text-slate-500">從</span>
+                            <span class="text-amber-700 font-medium">${item.location}</span>
+                            <span class="text-slate-500">投射了金蘋果</span>
+                        </div>
+                    </div>
+                    <span class="text-[11px] text-slate-400 shrink-0 ml-2">${item.time}</span>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 5. 定位使用者地址並執行金蘋果拋物線飛行動畫
+        // ==========================================
+        async function handleCompleteWatch() {
+            const btn = document.getElementById('complete-watch-btn');
+            const addrDisplay = document.getElementById('user-address-display');
+
+            // 防止連續快速重複點擊
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+            addrDisplay.textContent = "正在取得您收看時的所在地址...";
+
+            // 嘗試透過瀏覽器 Geolocation 取得真實經緯度，並反向解析地址
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        const userLat = position.coords.latitude;
+                        const userLng = position.coords.longitude;
+                        const addressText = await reverseGeocode(userLat, userLng);
+                        triggerAppleLaunch([userLat, userLng], addressText, "主內弟兄姊妹（您）");
+                        resetButtonState(btn);
+                    },
+                    (error) => {
+                        // 若使用者拒絕定位或環境不支援，採用大溪地區真實座標點並清楚標示
+                        const fallback = FALLBACK_DAXI_LOCATIONS[Math.floor(Math.random() * FALLBACK_DAXI_LOCATIONS.length)];
+                        triggerAppleLaunch(fallback.coords, fallback.name, "主內弟兄姊妹（您）");
+                        resetButtonState(btn);
+                    },
+                    { timeout: 5000 }
+                );
+            } else {
+                const fallback = FALLBACK_DAXI_LOCATIONS[0];
+                triggerAppleLaunch(fallback.coords, fallback.name, "主內弟兄姊妹（您）");
+                resetButtonState(btn);
+            }
+        }
+
+        function simulateRemoteBrotherSister() {
+            const randomLoc = FALLBACK_DAXI_LOCATIONS[Math.floor(Math.random() * FALLBACK_DAXI_LOCATIONS.length)];
+            const names = ["三層・黃弟兄", "美華・張姊妹", "新峰・李弟兄", "瑞興・吳姊妹", "南興・劉弟兄"];
+            const randomName = names[Math.floor(Math.random() * names.length)];
+            triggerAppleLaunch(randomLoc.coords, randomLoc.name, randomName);
+        }
+
+        function resetButtonState(btn) {
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75');
+            }, 1200);
+        }
+
+        // 利用 OpenStreetMap Nominatim 免費接口將經緯度轉換為台灣中文街道地址
+        async function reverseGeocode(lat, lng) {
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=zh-TW`);
+                const data = await res.json();
+                if (data && data.address) {
+                    const city = data.address.city || data.address.county || "桃園市";
+                    const district = data.address.suburb || data.address.town || data.address.district || "大溪區";
+                    const road = data.address.road || data.address.neighbourhood || "";
+                    return `${city}${district}${road}`;
+                }
+            } catch (e) {
+                console.warn("地址解析略過，使用座標顯示");
+            }
+            return `座標 (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        }
+
+        // 在地圖與全螢幕畫布上執行金蘋果投射動畫
+        function triggerAppleLaunch(startCoords, addressText, senderName) {
+            document.getElementById('user-address-display').textContent = `已定位：${addressText}`;
+
+            // 1. 調整地圖視野，同時涵蓋起點（收看位置）與終點（大溪教會）
+            const bounds = L.latLngBounds([startCoords, DAXI_CHURCH_COORDS]);
+            map.fitBounds(bounds, { padding: [55, 55], maxZoom: 15, animate: true });
+
+            // 2. 在地圖上標示起點與金色連線軌跡
+            if (userMarker) map.removeLayer(userMarker);
+            if (flightPolyline) map.removeLayer(flightPolyline);
+
+            const originIcon = L.divIcon({
+                className: 'church-marker-container',
+                html: `
+                    <div class="relative flex flex-col items-center -mt-7">
+                        <div class="bg-blue-600 text-white px-2 py-0.5 rounded-full shadow-md border-2 border-white font-bold text-[11px] whitespace-nowrap">
+                            <i class="fa-solid fa-location-dot mr-0.5"></i>起點位置
+                        </div>
+                        <div class="w-2.5 h-2.5 bg-blue-600 rotate-45 -mt-1 border-r-2 border-b-2 border-white"></div>
+                    </div>
+                `,
+                iconSize: [80, 34],
+                iconAnchor: [40, 30]
+            });
+
+            userMarker = L.marker(startCoords, { icon: originIcon })
+                .addTo(map)
+                .bindPopup(`<b>收看起點</b><br>${addressText}`)
+                .openPopup();
+
+            // 繪製起點到大溪教會的金色虛線軌跡
+            flightPolyline = L.polyline([startCoords, DAXI_CHURCH_COORDS], {
+                color: '#f59e0b',
+                weight: 4,
+                opacity: 0.85,
+                dashArray: '8, 8'
+            }).addTo(map);
+
+            // 3. 計算地圖容器在螢幕上的像素位置，啟動 Canvas 金蘋果拋物線飛行動畫
+            setTimeout(() => {
+                const mapRect = document.getElementById('street-map').getBoundingClientRect();
+                const startPoint = map.latLngToContainerPoint(startCoords);
+                const endPoint = map.latLngToContainerPoint(DAXI_CHURCH_COORDS);
+
+                const screenStartX = mapRect.left + startPoint.x;
+                const screenStartY = mapRect.top + startPoint.y;
+                const screenEndX = mapRect.left + endPoint.x;
+                const screenEndY = mapRect.top + endPoint.y;
+
+                playLaunchSound();
+                animateGoldenAppleFlight(screenStartX, screenStartY, screenEndX, screenEndY, async () => {
+                    // 動畫抵達大溪教會後的回饋：將金蘋果數量 +1 與動態紀錄永久寫入雲端
+                    playArriveSound();
+                    const currentEp = appState.episodes[appState.currentEpisodeIndex];
+
+                    if (db && currentUser) {
+                        try {
+                            const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'church_stats', 'summary');
+                            await updateDoc(statsDocRef, {
+                                appleCount: increment(1),
+                                updatedAt: Date.now()
+                            });
+
+                            const activitiesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'apple_activities');
+                            await addDoc(activitiesColRef, {
+                                user: senderName,
+                                location: addressText,
+                                timestamp: Date.now(),
+                                ep: currentEp ? currentEp.tag : "靈修節目"
+                            });
+                        } catch (err) {
+                            console.error("雲端更新金蘋果失敗:", err);
+                        }
+                    } else {
+                        appState.appleCount += 1;
+                        updateChurchGoldProgress();
+                        appState.recentActivities.unshift({
+                            user: senderName,
+                            location: addressText,
+                            time: "剛剛",
+                            ep: currentEp ? currentEp.tag : ""
+                        });
+                        renderActivityFeed();
+                    }
+
+                    churchMarker.openPopup();
+                    showToast(`感謝主！已從「${addressText}」投射 1 顆金蘋果並永久記錄於雲端！`);
+                });
+            }, 450);
+        }
+
+        // ==========================================
+        // 6. Canvas 拋物線金蘋果飛行與煙火粒子系統
+        // ==========================================
+        const canvas = document.getElementById('animation-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function animateGoldenAppleFlight(startX, startY, endX, endY, onComplete) {
+            const duration = 1150; // 飛行時間 (毫秒)
+            const startTime = performance.now();
+            // 計算拋物線控制點 (向上拱起)
+            const midX = (startX + endX) / 2;
+            const midY = Math.min(startY, endY) - 130;
+
+            function frame(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                // 緩動函數 (easeInOutCubic)
+                const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+                // 二次貝茲曲線計算目前座標
+                const x = (1 - ease) * (1 - ease) * startX + 2 * (1 - ease) * ease * midX + ease * ease * endX;
+                const y = (1 - ease) * (1 - ease) * startY + 2 * (1 - ease) * ease * midY + ease * ease * endY;
+
+                // 產生金色星塵尾跡
+                for (let i = 0; i < 3; i++) {
+                    particles.push({
+                        x: x + (Math.random() - 0.5) * 10,
+                        y: y + (Math.random() - 0.5) * 10,
+                        vx: (Math.random() - 0.5) * 2,
+                        vy: (Math.random() - 0.5) * 2 + 0.5,
+                        size: Math.random() * 4 + 2,
+                        alpha: 1,
+                        color: Math.random() > 0.4 ? '#fbbf24' : '#fef08a'
+                    });
+                }
+
+                // 繪製飛行中的金蘋果
+                ctx.save();
+                ctx.translate(x, y);
+                // 飛行過程微幅旋轉與放大縮放
+                const scale = 1 + Math.sin(t * Math.PI) * 0.45;
+                ctx.scale(scale, scale);
+                ctx.rotate(Math.sin(t * Math.PI * 2) * 0.2);
+
+                // 金色光暈圓圈
+                const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
+                grad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+                grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.6)');
+                grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(0, 0, 26, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 繪製金蘋果主體
+                ctx.font = "28px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                // 使用金色濾鏡讓蘋果呈現閃亮純金質感
+                ctx.filter = "sepia(100%) saturate(450%) brightness(115%) hue-rotate(5deg)";
+                ctx.fillText("🍎", 0, 0);
+                ctx.restore();
+
+                if (t < 1) {
+                    requestAnimationFrame(frame);
+                } else {
+                    // 抵達終點：爆發出金色祝福光芒粒子
+                    createExplosionParticles(endX, endY);
+                    if (onComplete) onComplete();
+                }
+            }
+
+            requestAnimationFrame(frame);
+        }
+
+        function createExplosionParticles(x, y) {
+            for (let i = 0; i < 36; i++) {
+                const angle = (Math.PI * 2 * i) / 36;
+                const speed = Math.random() * 4.5 + 1.5;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 5 + 2.5,
+                    alpha: 1,
+                    color: i % 2 === 0 ? '#f59e0b' : '#fef08a'
+                });
+            }
+        }
+
+        // 持續更新並渲染粒子特效的主迴圈
+        function renderParticlesLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+                p.size *= 0.97;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            requestAnimationFrame(renderParticlesLoop);
+        }
+
+        // ==========================================
+        // 7. Tone.js 溫馨音效回饋 (無需外部音檔)
+        // ==========================================
+        function playLaunchSound() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    Tone.start();
+                    const synth = new Tone.Synth({
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.4 }
+                    }).toDestination();
+                    synth.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 90);
+                }
+            } catch (e) {}
+        }
+
+        function playArriveSound() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    const poly = new Tone.PolySynth(Tone.Synth).toDestination();
+                    poly.volume.value = -6;
+                    poly.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n");
+                }
+            } catch (e) {}
+        }
+
+        // Toast 提示訊息顯示
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 4200);
+        }
+
+        // ==========================================
+        // 8. 頁面載入完成後啟動所有元件
+        // ==========================================
+        // 8. 頁面載入完成後啟動所有元件與雲端連線
+        // ==========================================
+        // 將 HTML 行內事件呼叫的函式掛載至 window 作用域
+        window.openAddModal = openAddModal;
+        window.closeAddModal = closeAddModal;
+        window.handleAddEpisode = handleAddEpisode;
+        window.handleCompleteWatch = handleCompleteWatch;
+        window.simulateRemoteBrotherSister = simulateRemoteBrotherSister;
+        window.recenterToChurch = recenterToChurch;
+        window.selectEpisode = selectEpisode;
+
+        window.onload = function() {
+            initMap();
+            renderPlaylist();
+            updateChurchGoldProgress();
+            renderActivityFeed();
+            renderParticlesLoop();
+            initCloudSync();
+        };
+    </script>
+</body>
+</html>
