@@ -372,7 +372,7 @@
                             全教會目前已共同投射了 <strong id="apple-count-inline" class="text-amber-400 text-base font-black">0</strong> 顆金蘋果到大溪教會！
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-2">
-                            <button onclick="replayAllTrajectories()" class="text-[11px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                            <button onclick="replayAllTrajectories(true)" class="text-[11px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
                                 <i class="fa-solid fa-route"></i>
                                 <span>重現全教會投射軌跡</span>
                             </button>
@@ -386,7 +386,7 @@
             </div>
 
             <!-- 街道地圖互動區：每次開啟自動顯示所有弟兄姊妹的投射軌跡 -->
-            <div class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden flex flex-col">
+            <div id="map-section-card" class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden flex flex-col scroll-mt-20">
                 <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-map-location-dot text-amber-600"></i>
@@ -398,7 +398,7 @@
                 </div>
 
                 <!-- 地圖容器 -->
-                <div class="relative w-full h-[300px] sm:h-[330px]">
+                <div class="relative w-full h-[320px] sm:h-[340px]">
                     <div id="street-map"></div>
                     <!-- 地圖左下角圖例 -->
                     <div class="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur-sm px-3 py-2 rounded-xl shadow-md border border-slate-200 text-[11px] space-y-1 pointer-events-none">
@@ -427,6 +427,25 @@
 
         </section>
     </main>
+
+    <!-- 手機版底部快捷切換列（僅在手機/平板小螢幕顯示，方便單手快速跳轉查看地圖與節目） -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-30 px-2 py-1.5 flex items-center justify-around">
+        <button onclick="scrollToSection('top')" class="flex flex-col items-center justify-center py-1 px-3 text-slate-700 hover:text-amber-600 active:scale-95 transition">
+            <i class="fa-brands fa-youtube text-red-600 text-base"></i>
+            <span class="text-[11px] font-bold mt-0.5">收看節目</span>
+        </button>
+        <button onclick="scrollToSection('map-section-card')" class="flex flex-col items-center justify-center py-1 px-3 text-amber-700 hover:text-amber-800 active:scale-95 transition relative">
+            <i class="fa-solid fa-map-location-dot text-amber-600 text-base"></i>
+            <span class="text-[11px] font-bold mt-0.5">地圖與軌跡</span>
+        </button>
+        <button onclick="handleCompleteWatch()" class="flex flex-col items-center justify-center -mt-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-2xl px-4 py-2 shadow-lg shadow-amber-500/30 border-2 border-white active:scale-95 transition">
+            <span class="text-sm leading-none">🍎</span>
+            <span class="text-[11px] font-black mt-0.5">投射金蘋果</span>
+        </button>
+    </nav>
+
+    <!-- 預留手機底部導覽列高度，避免最下方內容被遮擋 -->
+    <div class="h-16 lg:hidden"></div>
 
     <!-- 新增新一期 YouTube 節目 Modal 彈窗 -->
     <div id="add-episode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -603,7 +622,7 @@
     </div>
 
     <!-- 自訂提示訊息 Toast (取代 alert) -->
-    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm">
+    <div id="toast-box" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 transform translate-y-28 opacity-0 transition-all duration-300 pointer-events-none sm:max-w-sm">
         <div class="bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/40 flex items-center gap-3 backdrop-blur-md">
             <span class="text-2xl">🍎</span>
             <div id="toast-message" class="text-sm font-medium leading-snug">感謝主！已將金蘋果投射至大溪教會！</div>
@@ -924,9 +943,28 @@
             }
         }
 
-        function replayAllTrajectories() {
-            renderAllTrajectoriesOnMap();
-            showToast(`已在地圖上呈現全教會 ${appState.recentActivities.length} 筆祝福投射軌跡！`);
+        function scrollToSection(elementId) {
+            if (elementId === 'top') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            const el = document.getElementById(elementId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => {
+                    if (map) map.invalidateSize();
+                }, 400);
+            }
+        }
+
+        function replayAllTrajectories(shouldScrollOnMobile = false) {
+            if (shouldScrollOnMobile && window.innerWidth < 1024) {
+                scrollToSection('map-section-card');
+            }
+            setTimeout(() => {
+                renderAllTrajectoriesOnMap();
+                showToast(`已在地圖上呈現全教會 ${appState.recentActivities.length} 筆祝福投射軌跡！`);
+            }, shouldScrollOnMobile && window.innerWidth < 1024 ? 450 : 0);
         }
 
         function recenterToChurch() {
@@ -1445,90 +1483,104 @@
         function triggerAppleLaunch(startCoords, addressText, senderName) {
             document.getElementById('user-address-display').textContent = `已定位：${addressText}`;
 
-            const bounds = L.latLngBounds([startCoords, DAXI_CHURCH_COORDS]);
-            map.fitBounds(bounds, { padding: [55, 55], maxZoom: 15, animate: true });
+            // 若在手機或平板單欄模式下，先平滑捲動到街道地圖區塊，讓弟兄姊妹完整看見金蘋果飛進會堂！
+            const mapCard = document.getElementById('map-section-card');
+            const isMobileOrTablet = window.innerWidth < 1024;
+            if (isMobileOrTablet && mapCard) {
+                mapCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
 
-            if (userMarker) map.removeLayer(userMarker);
-            if (flightPolyline) map.removeLayer(flightPolyline);
+            const prepareAndFly = () => {
+                if (map) map.invalidateSize();
+                const bounds = L.latLngBounds([startCoords, DAXI_CHURCH_COORDS]);
+                map.fitBounds(bounds, { padding: [55, 55], maxZoom: 15, animate: true });
 
-            const originIcon = L.divIcon({
-                className: 'church-marker-container',
-                html: `
-                    <div class="relative flex flex-col items-center -mt-7">
-                        <div class="bg-blue-600 text-white px-2 py-0.5 rounded-full shadow-md border-2 border-white font-bold text-[11px] whitespace-nowrap">
-                            <i class="fa-solid fa-location-dot mr-0.5"></i>起點位置
+                if (userMarker) map.removeLayer(userMarker);
+                if (flightPolyline) map.removeLayer(flightPolyline);
+
+                const originIcon = L.divIcon({
+                    className: 'church-marker-container',
+                    html: `
+                        <div class="relative flex flex-col items-center -mt-7">
+                            <div class="bg-blue-600 text-white px-2 py-0.5 rounded-full shadow-md border-2 border-white font-bold text-[11px] whitespace-nowrap">
+                                <i class="fa-solid fa-location-dot mr-0.5"></i>起點位置
+                            </div>
+                            <div class="w-2.5 h-2.5 bg-blue-600 rotate-45 -mt-1 border-r-2 border-b-2 border-white"></div>
                         </div>
-                        <div class="w-2.5 h-2.5 bg-blue-600 rotate-45 -mt-1 border-r-2 border-b-2 border-white"></div>
-                    </div>
-                `,
-                iconSize: [80, 34],
-                iconAnchor: [40, 30]
-            });
+                    `,
+                    iconSize: [80, 34],
+                    iconAnchor: [40, 30]
+                });
 
-            userMarker = L.marker(startCoords, { icon: originIcon })
-                .addTo(map)
-                .bindPopup(`<b>收看起點</b><br>${addressText}`)
-                .openPopup();
+                userMarker = L.marker(startCoords, { icon: originIcon })
+                    .addTo(map)
+                    .bindPopup(`<b>收看起點</b><br>${addressText}`)
+                    .openPopup();
 
-            flightPolyline = L.polyline([startCoords, DAXI_CHURCH_COORDS], {
-                color: '#f59e0b',
-                weight: 4,
-                opacity: 0.85,
-                dashArray: '8, 8'
-            }).addTo(map);
+                flightPolyline = L.polyline([startCoords, DAXI_CHURCH_COORDS], {
+                    color: '#f59e0b',
+                    weight: 4,
+                    opacity: 0.85,
+                    dashArray: '8, 8'
+                }).addTo(map);
 
-            setTimeout(() => {
-                const mapRect = document.getElementById('street-map').getBoundingClientRect();
-                const startPoint = map.latLngToContainerPoint(startCoords);
-                const endPoint = map.latLngToContainerPoint(DAXI_CHURCH_COORDS);
+                // 等待地圖縮放完成後，重新讀取精準的螢幕座標發射金蘋果
+                setTimeout(() => {
+                    const mapRect = document.getElementById('street-map').getBoundingClientRect();
+                    const startPoint = map.latLngToContainerPoint(startCoords);
+                    const endPoint = map.latLngToContainerPoint(DAXI_CHURCH_COORDS);
 
-                const screenStartX = mapRect.left + startPoint.x;
-                const screenStartY = mapRect.top + startPoint.y;
-                const screenEndX = mapRect.left + endPoint.x;
-                const screenEndY = mapRect.top + endPoint.y;
+                    const screenStartX = mapRect.left + startPoint.x;
+                    const screenStartY = mapRect.top + startPoint.y;
+                    const screenEndX = mapRect.left + endPoint.x;
+                    const screenEndY = mapRect.top + endPoint.y;
 
-                playLaunchSound();
-                animateGoldenAppleFlight(screenStartX, screenStartY, screenEndX, screenEndY, async () => {
-                    playArriveSound();
-                    const currentEp = appState.episodes[appState.currentEpisodeIndex];
+                    playLaunchSound();
+                    animateGoldenAppleFlight(screenStartX, screenStartY, screenEndX, screenEndY, async () => {
+                        playArriveSound();
+                        const currentEp = appState.episodes[appState.currentEpisodeIndex];
 
-                    if (db && currentUser) {
-                        try {
-                            const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'church_stats', 'summary');
-                            await updateDoc(statsDocRef, {
-                                appleCount: increment(1),
-                                updatedAt: Date.now()
-                            });
+                        if (db && currentUser) {
+                            try {
+                                const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'church_stats', 'summary');
+                                await updateDoc(statsDocRef, {
+                                    appleCount: increment(1),
+                                    updatedAt: Date.now()
+                                });
 
-                            const activitiesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'apple_activities');
-                            await addDoc(activitiesColRef, {
+                                const activitiesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'apple_activities');
+                                await addDoc(activitiesColRef, {
+                                    user: senderName,
+                                    location: addressText,
+                                    coords: startCoords,
+                                    timestamp: Date.now(),
+                                    ep: currentEp ? currentEp.tag : "靈修節目"
+                                });
+                            } catch (err) {
+                                console.error("雲端更新金蘋果失敗:", err);
+                            }
+                        } else {
+                            appState.appleCount += 1;
+                            updateChurchGoldProgress();
+                            appState.recentActivities.unshift({
                                 user: senderName,
                                 location: addressText,
                                 coords: startCoords,
-                                timestamp: Date.now(),
-                                ep: currentEp ? currentEp.tag : "靈修節目"
+                                time: "剛剛",
+                                ep: currentEp ? currentEp.tag : ""
                             });
-                        } catch (err) {
-                            console.error("雲端更新金蘋果失敗:", err);
+                            renderActivityFeed();
+                            renderAllTrajectoriesOnMap();
                         }
-                    } else {
-                        appState.appleCount += 1;
-                        updateChurchGoldProgress();
-                        appState.recentActivities.unshift({
-                            user: senderName,
-                            location: addressText,
-                            coords: startCoords,
-                            time: "剛剛",
-                            ep: currentEp ? currentEp.tag : ""
-                        });
-                        renderActivityFeed();
-                        renderAllTrajectoriesOnMap();
-                    }
 
-                    churchMarker.openPopup();
-                    showToast(`感謝主！已從「${addressText}」投射 1 顆金蘋果並永久記錄於雲端！`);
-                });
-            }, 450);
+                        churchMarker.openPopup();
+                        showToast(`感謝主！已從「${addressText}」投射 1 顆金蘋果並永久記錄於雲端！`);
+                    });
+                }, 500);
+            };
+
+            // 手機模式預留 550ms 讓頁面平滑捲動到位，再啟動地圖縮放與金蘋果飛行
+            setTimeout(prepareAndFly, isMobileOrTablet ? 550 : 50);
         }
 
         // ==========================================
@@ -1676,10 +1728,10 @@
         function showToast(msg) {
             const box = document.getElementById('toast-box');
             document.getElementById('toast-message').textContent = msg;
-            box.classList.remove('translate-y-24', 'opacity-0');
+            box.classList.remove('translate-y-28', 'opacity-0');
             clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
-                box.classList.add('translate-y-24', 'opacity-0');
+                box.classList.add('translate-y-28', 'opacity-0');
             }, 4200);
         }
 
@@ -1700,6 +1752,7 @@
         window.simulateRemoteBrotherSister = simulateRemoteBrotherSister;
         window.replayAllTrajectories = replayAllTrajectories;
         window.recenterToChurch = recenterToChurch;
+        window.scrollToSection = scrollToSection;
         window.selectEpisode = selectEpisode;
         window.handleSubmitReflection = handleSubmitReflection;
         window.handleHolySpiritClick = handleHolySpiritClick;
