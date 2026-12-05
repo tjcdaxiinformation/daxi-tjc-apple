@@ -105,6 +105,10 @@
                     <i class="fa-brands fa-google-drive text-yellow-300"></i>
                     <span class="hidden sm:inline">教會雲端資料夾</span>
                 </a>
+                <button onclick="openAdminModal()" title="同工管理後台：編輯導讀與節目" class="bg-slate-900/40 hover:bg-slate-900/65 text-amber-100 border border-amber-200/30 transition font-medium text-xs px-3 py-2 rounded-xl flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear text-yellow-300"></i>
+                    <span>同工後台</span>
+                </button>
                 <button onclick="openAddModal()" class="bg-white text-amber-800 hover:bg-amber-50 active:scale-95 transition font-bold text-sm px-4 py-2 rounded-xl shadow flex items-center gap-1.5">
                     <i class="fa-solid fa-plus-circle text-amber-600"></i>
                     <span>新增一期節目</span>
@@ -157,7 +161,7 @@
                         </div>
                     </div>
 
-                    <p id="current-video-desc" class="text-sm text-slate-600 mb-5 leading-relaxed">
+                    <p id="current-video-desc" class="text-sm text-slate-600 mb-5 leading-relaxed whitespace-pre-line">
                         平安！邀請大溪教會的弟兄姊妹一同收看《只見耶穌青年團契》最新一期節目。每次新增一期，首頁將自動更新為最新推介集數！收看完成後，請點擊下方按鈕投射金蘋果至大溪教會會堂。
                     </p>
 
@@ -398,6 +402,103 @@
         </div>
     </div>
 
+    <!-- 同工管理後台 Modal 彈窗（可修改節目導讀內容、標題與管理清單） -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 px-5 py-4 text-white flex items-center justify-between shrink-0">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-amber-400"></i>
+                    <span>同工管理後台・編輯節目導讀與內容</span>
+                </h3>
+                <button onclick="closeAdminModal()" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+
+            <!-- 密碼驗證區 -->
+            <div id="admin-auth-section" class="p-6 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
+                    <i class="fa-solid fa-lock text-amber-600 text-base mt-0.5"></i>
+                    <div>
+                        <div class="font-bold mb-0.5">同工管理驗證</div>
+                        <div>請輸入同工管理密碼以編輯各期節目的導讀內容、標題或刪除節目。（預設密碼：<code class="bg-amber-200/70 px-1.5 py-0.5 rounded font-bold">tjc1917</code>）</div>
+                    </div>
+                </div>
+                <form onsubmit="verifyAdminPassword(event)" class="flex gap-2">
+                    <input 
+                        type="password" 
+                        id="admin-password-input" 
+                        required
+                        placeholder="請輸入同工管理密碼..."
+                        class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+                    <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+                        進入後台
+                    </button>
+                </form>
+            </div>
+
+            <!-- 後台管理主面板（驗證通過後顯示） -->
+            <div id="admin-panel-section" class="hidden flex-col overflow-y-auto p-5 space-y-5">
+                <!-- 選擇要編輯的節目 -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen-to-square text-amber-600"></i>
+                            <span>選擇要修改的節目期數</span>
+                        </label>
+                        <button type="button" onclick="deleteSelectedAdminEpisode()" class="text-xs text-red-600 hover:bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg transition font-medium">
+                            <i class="fa-solid fa-trash-can mr-1"></i>刪除此期節目
+                        </button>
+                    </div>
+                    <select id="admin-episode-select" onchange="loadEpisodeIntoAdminForm()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none">
+                        <!-- 動態填入節目選項 -->
+                    </select>
+                </div>
+
+                <!-- 編輯表單 -->
+                <form id="admin-edit-form" onsubmit="handleSaveEpisodeEdit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">期數 / 標籤名稱</label>
+                            <input type="text" id="admin-edit-tag" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">YouTube 影片網址</label>
+                            <input type="url" id="admin-edit-url" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">節目標題</label>
+                        <input type="text" id="admin-edit-title" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between">
+                            <span>節目推介導讀內容（支援分段換行）</span>
+                            <span class="text-[11px] font-normal text-amber-700">儲存後全教會即時更新</span>
+                        </label>
+                        <textarea id="admin-edit-desc" rows="5" required placeholder="請輸入給弟兄姊妹的靈修導讀、聖經章節或聚會提醒..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="promoteEpisodeToTop()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            <span>設為首頁最新一期（置頂）</span>
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                                關閉
+                            </button>
+                            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>儲存修改並同步雲端</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- 自訂提示訊息 Toast (取代 alert) -->
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm">
         <div class="bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/40 flex items-center gap-3 backdrop-blur-md">
@@ -409,21 +510,25 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, updateDoc, increment, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, increment, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
         // ★ 上傳至 GitHub Pages 專用設定區 ★
-        // 請在 Firebase Console「專案設定 -> 您的應用程式」複製 firebaseConfig 貼在下方：
+        // 已填入真耶穌教會大溪教會 (daxi-tjc-apple) 專屬 Firebase 金鑰：
         // ==========================================
         const MANUAL_FIREBASE_CONFIG = {
-apiKey: "AIzaSyCADakLjb1q-TVLxO4x8z6HXTjp6x9zTNM",
-  authDomain: "daxi-tjc-apple.firebaseapp.com",
-  projectId: "daxi-tjc-apple",
-  storageBucket: "daxi-tjc-apple.firebasestorage.app",
-  messagingSenderId: "812509778130",
-  appId: "1:812509778130:web:5d555374329424c475dd0b",
-  measurementId: "G-VYFENBDTNN"
+            apiKey: "AIzaSyCADakLjb1q-TVLxO4x8z6HXTjp6x9zTNM",
+            authDomain: "daxi-tjc-apple.firebaseapp.com",
+            projectId: "daxi-tjc-apple",
+            storageBucket: "daxi-tjc-apple.firebasestorage.app",
+            messagingSenderId: "812509778130",
+            appId: "1:812509778130:web:5d555374329424c475dd0b",
+            measurementId: "G-VYFENBDTNN"
         };
+
+        // 同工管理後台密碼（可依需求自行修改）
+        const ADMIN_PASSCODE = "tjc1917";
+        let isAdminAuthenticated = false;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'daxi-tjc-golden-apple';
         const firebaseConfig = (typeof __firebase_config !== 'undefined')
@@ -513,7 +618,11 @@ apiKey: "AIzaSyCADakLjb1q-TVLxO4x8z6HXTjp6x9zTNM",
                     loadedEpisodes.sort((a, b) => b.createdAt - a.createdAt);
 
                     appState.episodes = loadedEpisodes;
-                    selectEpisode(0, false);
+                    const safeIndex = Math.min(appState.currentEpisodeIndex, Math.max(0, loadedEpisodes.length - 1));
+                    selectEpisode(safeIndex, false);
+                    if (isAdminAuthenticated) {
+                        populateAdminEpisodeSelect();
+                    }
                 }, (error) => {
                     console.error("讀取節目清單失敗:", error);
                 });
@@ -756,6 +865,162 @@ apiKey: "AIzaSyCADakLjb1q-TVLxO4x8z6HXTjp6x9zTNM",
                 appState.episodes.unshift({ ...newEpData, id: videoId });
                 selectEpisode(0);
                 showToast(`已更新最新推介節目：「${tag}」！`);
+            }
+        }
+
+        // ==========================================
+        // 3.5 同工管理後台功能（編輯導讀、置頂、刪除）
+        // ==========================================
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (isAdminAuthenticated) {
+                document.getElementById('admin-auth-section').classList.add('hidden');
+                document.getElementById('admin-panel-section').classList.remove('hidden');
+                document.getElementById('admin-panel-section').classList.add('flex');
+                populateAdminEpisodeSelect();
+            } else {
+                document.getElementById('admin-auth-section').classList.remove('hidden');
+                document.getElementById('admin-panel-section').classList.add('hidden');
+                document.getElementById('admin-password-input').value = '';
+            }
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const inputPwd = document.getElementById('admin-password-input').value.trim();
+            if (inputPwd === ADMIN_PASSCODE) {
+                isAdminAuthenticated = true;
+                document.getElementById('admin-auth-section').classList.add('hidden');
+                document.getElementById('admin-panel-section').classList.remove('hidden');
+                document.getElementById('admin-panel-section').classList.add('flex');
+                populateAdminEpisodeSelect();
+                showToast("驗證成功！歡迎進入同工管理後台。");
+            } else {
+                showToast("密碼不正確，請重新輸入（預設密碼為 tjc1917）。");
+            }
+        }
+
+        function populateAdminEpisodeSelect() {
+            const selectEl = document.getElementById('admin-episode-select');
+            if (!selectEl) return;
+            const prevIdx = selectEl.selectedIndex >= 0 ? selectEl.selectedIndex : appState.currentEpisodeIndex;
+            selectEl.innerHTML = appState.episodes.map((ep, idx) => `
+                <option value="${idx}">[${ep.tag}] ${ep.title}</option>
+            `).join('');
+            selectEl.selectedIndex = Math.min(prevIdx, Math.max(0, appState.episodes.length - 1));
+            loadEpisodeIntoAdminForm();
+        }
+
+        function loadEpisodeIntoAdminForm() {
+            const selectEl = document.getElementById('admin-episode-select');
+            const idx = parseInt(selectEl.value, 10);
+            const ep = appState.episodes[idx];
+            if (!ep) return;
+
+            document.getElementById('admin-edit-tag').value = ep.tag || '';
+            document.getElementById('admin-edit-url').value = ep.url || '';
+            document.getElementById('admin-edit-title').value = ep.title || '';
+            document.getElementById('admin-edit-desc').value = ep.desc || '';
+        }
+
+        async function handleSaveEpisodeEdit(e) {
+            e.preventDefault();
+            const selectEl = document.getElementById('admin-episode-select');
+            const idx = parseInt(selectEl.value, 10);
+            const ep = appState.episodes[idx];
+            if (!ep) return;
+
+            const updatedTag = document.getElementById('admin-edit-tag').value.trim();
+            const updatedUrl = document.getElementById('admin-edit-url').value.trim();
+            const updatedTitle = document.getElementById('admin-edit-title').value.trim();
+            const updatedDesc = document.getElementById('admin-edit-desc').value.trim();
+            const updatedVideoId = extractYouTubeId(updatedUrl) || ep.id;
+
+            if (db && currentUser && ep.docId) {
+                try {
+                    const epDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'episodes', ep.docId);
+                    await updateDoc(epDocRef, {
+                        tag: updatedTag,
+                        url: updatedUrl,
+                        videoId: updatedVideoId,
+                        title: updatedTitle,
+                        desc: updatedDesc
+                    });
+                    selectEpisode(idx, true);
+                    showToast(`已成功儲存「${updatedTag}」的導讀與節目內容！`);
+                } catch (err) {
+                    console.error("更新節目內容失敗:", err);
+                    showToast("雲端儲存失敗，請檢查網路連線或 Firebase 規則。");
+                }
+            } else {
+                ep.tag = updatedTag;
+                ep.url = updatedUrl;
+                ep.id = updatedVideoId;
+                ep.title = updatedTitle;
+                ep.desc = updatedDesc;
+                selectEpisode(idx, true);
+                populateAdminEpisodeSelect();
+                showToast(`已更新「${updatedTag}」的節目導讀內容！`);
+            }
+        }
+
+        async function promoteEpisodeToTop() {
+            const selectEl = document.getElementById('admin-episode-select');
+            const idx = parseInt(selectEl.value, 10);
+            const ep = appState.episodes[idx];
+            if (!ep) return;
+
+            if (db && currentUser && ep.docId) {
+                try {
+                    const epDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'episodes', ep.docId);
+                    await updateDoc(epDocRef, { createdAt: Date.now() });
+                    appState.currentEpisodeIndex = 0;
+                    showToast(`已將「${ep.tag}」設為首頁最新一期主推節目！`);
+                } catch (err) {
+                    console.error("置頂節目失敗:", err);
+                }
+            } else {
+                appState.episodes.splice(idx, 1);
+                appState.episodes.unshift(ep);
+                selectEpisode(0, true);
+                populateAdminEpisodeSelect();
+                showToast(`已將「${ep.tag}」設為首頁最新一期！`);
+            }
+        }
+
+        async function deleteSelectedAdminEpisode() {
+            if (appState.episodes.length <= 1) {
+                showToast("至少需保留一期節目，無法刪除最後一筆資料。");
+                return;
+            }
+            const selectEl = document.getElementById('admin-episode-select');
+            const idx = parseInt(selectEl.value, 10);
+            const ep = appState.episodes[idx];
+            if (!ep) return;
+
+            if (db && currentUser && ep.docId) {
+                try {
+                    const epDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'episodes', ep.docId);
+                    await deleteDoc(epDocRef);
+                    appState.currentEpisodeIndex = 0;
+                    showToast(`已從雲端移除「${ep.tag}」。`);
+                } catch (err) {
+                    console.error("刪除節目失敗:", err);
+                }
+            } else {
+                appState.episodes.splice(idx, 1);
+                selectEpisode(0, true);
+                populateAdminEpisodeSelect();
+                showToast(`已移除「${ep.tag}」。`);
             }
         }
 
@@ -1131,6 +1396,13 @@ apiKey: "AIzaSyCADakLjb1q-TVLxO4x8z6HXTjp6x9zTNM",
         window.openAddModal = openAddModal;
         window.closeAddModal = closeAddModal;
         window.handleAddEpisode = handleAddEpisode;
+        window.openAdminModal = openAdminModal;
+        window.closeAdminModal = closeAdminModal;
+        window.verifyAdminPassword = verifyAdminPassword;
+        window.loadEpisodeIntoAdminForm = loadEpisodeIntoAdminForm;
+        window.handleSaveEpisodeEdit = handleSaveEpisodeEdit;
+        window.promoteEpisodeToTop = promoteEpisodeToTop;
+        window.deleteSelectedAdminEpisode = deleteSelectedAdminEpisode;
         window.handleCompleteWatch = handleCompleteWatch;
         window.simulateRemoteBrotherSister = simulateRemoteBrotherSister;
         window.recenterToChurch = recenterToChurch;
