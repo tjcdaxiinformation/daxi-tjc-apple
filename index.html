@@ -188,6 +188,99 @@
                             <span>已完成收看・投射金蘋果</span>
                         </button>
                     </div>
+
+                    <!-- 新增：聽過節目後，弟兄姊妹心得分享反饋留言板（隱私保護：僅顯示誰分享哪一期的一則心得） -->
+                    <div class="mt-4 bg-slate-50 border border-slate-200/90 rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-feather-pointed text-amber-600"></i>
+                                <span>聽道心得分享反饋（直存雲端・隱私保護）</span>
+                            </h4>
+                            <a href="https://drive.google.com/drive/folders/1vazedBsENEYyxHrytNeVnYqdjczmBaip?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-700 hover:underline flex items-center gap-1">
+                                <i class="fa-brands fa-google-drive"></i>
+                                <span>教會雲端資料夾</span>
+                            </a>
+                        </div>
+                        <form id="reflection-form" onsubmit="handleSubmitReflection(event)" class="space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input 
+                                    type="text" 
+                                    id="reflection-user-name" 
+                                    required
+                                    placeholder="您的稱呼（如：田心里・陳弟兄）"
+                                    class="sm:col-span-1 px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none text-xs">
+                                <input 
+                                    type="text" 
+                                    id="reflection-content" 
+                                    required
+                                    placeholder="寫下聽完本集節目的感動或禱告代禱事項（不公開顯示內文）..."
+                                    class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none text-xs">
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-500">
+                                    <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>為保護隱私，前台僅顯示「誰分享了哪一期的一則心得」
+                                </span>
+                                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5 shrink-0">
+                                    <i class="fa-solid fa-cloud-arrow-up text-amber-400"></i>
+                                    <span>送出心得存至雲端</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- 心得動態列表（僅顯示誰分享哪一期的一則心得，不顯示內容） -->
+                        <div id="reflection-feed" class="mt-3 pt-2.5 border-t border-slate-200/80 space-y-1.5 max-h-[115px] overflow-y-auto text-xs">
+                            <!-- 由 JavaScript 動態渲染 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新增專欄：本月《聖靈月刊》靈修推介（喜信網路連結 + 封面圖示 + 僅顯示點選數量） -->
+            <div class="bg-gradient-to-r from-sky-900 via-slate-800 to-slate-900 text-white rounded-2xl shadow-md border border-sky-700/50 p-5 relative overflow-hidden">
+                <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-sky-400/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <!-- 本期《聖靈月刊》封面圖示設計 -->
+                    <a href="https://joy.org.tw/holyspirit.php" onclick="handleHolySpiritClick()" target="_blank" rel="noopener noreferrer" class="group relative w-24 h-32 rounded-xl bg-gradient-to-br from-sky-100 via-white to-amber-50 text-slate-900 shadow-lg border-2 border-amber-300/80 p-2.5 flex flex-col justify-between shrink-0 hover:scale-105 transition-transform">
+                        <div class="flex items-center justify-between border-b border-slate-300 pb-1">
+                            <span class="text-[9px] font-black tracking-tighter text-sky-800">真耶穌教會</span>
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        </div>
+                        <div class="text-center my-auto">
+                            <div class="text-sm font-black text-slate-900 tracking-widest leading-tight">聖靈</div>
+                            <div class="text-xs font-bold text-amber-700 tracking-widest">月刊</div>
+                            <div class="mt-1 text-[8px] text-slate-500 font-medium">HOLY SPIRIT</div>
+                        </div>
+                        <div class="text-[9px] text-center bg-sky-800 text-white rounded py-0.5 font-bold group-hover:bg-amber-600 transition-colors">
+                            本月最新刊期
+                        </div>
+                    </a>
+
+                    <!-- 專欄說明與點選計數 -->
+                    <div class="flex-1 text-center sm:text-left">
+                        <div class="inline-flex items-center gap-1.5 bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">
+                            <i class="fa-solid fa-book-bible text-amber-300"></i>
+                            <span>文字牧養專欄・喜信網路家庭</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-white leading-snug">
+                            閱讀過本月份《聖靈月刊》靈修推介
+                        </h3>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                            歡迎弟兄姊妹點擊前往喜信網路閱讀本月《聖靈月刊》，在真道與聖靈中扎根長進。
+                        </p>
+                        <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                            <a href="https://joy.org.tw/holyspirit.php" onclick="handleHolySpiritClick()" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                                <span>前往喜信網路閱讀本月刊期</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                            <div class="bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-hand-pointer text-amber-300"></i>
+                                <span class="text-slate-200">累計點選閱讀：</span>
+                                <strong id="holyspirit-click-count" class="text-amber-300 font-black text-sm">0</strong>
+                                <span class="text-slate-300">次</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -215,6 +308,10 @@
         <section class="lg:col-span-5 flex flex-col gap-5">
 
             <!-- 會堂集氣進度與 SVG 漸層填滿卡片 -->
+        <!-- 右側欄位 (5欄)：大溪教會街道地圖、會堂無限金蘋果計數、紀錄日誌 -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- 會堂集氣計數卡片（無限累積模式，純金閃耀會堂） -->
             <div class="bg-white rounded-2xl shadow-md border border-amber-200/80 p-5 relative overflow-hidden">
                 <!-- 裝飾背景光暈 -->
                 <div class="absolute -right-10 -top-10 w-40 h-40 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
@@ -222,35 +319,33 @@
                 <div class="flex items-center justify-between mb-3">
                     <div>
                         <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
-                            <span>會堂金蘋果集氣進度</span>
+                            <span>會堂金蘋果獻禮統計</span>
                         </h3>
-                        <p class="text-xs text-slate-500">集滿 100 顆金蘋果，會堂將 100% 閃耀純金榮光</p>
+                        <p class="text-xs text-slate-500">無限累積全教會弟兄姊妹的收看與祝福</p>
                     </div>
                     <div class="text-right">
-                        <div class="text-2xl font-black text-amber-600 leading-none">
-                            <span id="apple-count-num">0</span><span class="text-sm font-bold text-slate-400"> / 100 顆</span>
+                        <div class="text-3xl font-black text-amber-600 leading-none">
+                            <span id="apple-count-num">0</span> <span class="text-sm font-bold text-amber-800">顆金蘋果</span>
                         </div>
-                        <div id="percentage-text" class="text-xs font-bold text-amber-700 mt-1">目前填滿 0%</div>
+                        <div class="text-[11px] font-bold text-emerald-700 mt-1">雲端無限累計中</div>
                     </div>
                 </div>
 
-                <!-- 核心視覺：會堂動態填滿金色 SVG + 進度條 -->
+                <!-- 核心視覺：純金榮光會堂 SVG + 無限計數面板 -->
                 <div class="bg-slate-900 rounded-2xl p-4 flex items-center gap-5 border border-slate-800 shadow-inner">
-                    <!-- 動態漸層填色的大溪教會會堂 SVG -->
-                    <div class="relative w-28 h-28 shrink-0 flex items-center justify-center bg-slate-800/80 rounded-xl border border-slate-700 p-2">
-                        <svg id="church-progress-svg" viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+                    <!-- 純金填滿的大溪教會會堂 SVG -->
+                    <div class="relative w-28 h-28 shrink-0 flex items-center justify-center bg-slate-800/80 rounded-xl border border-amber-500/40 p-2">
+                        <svg id="church-progress-svg" viewBox="0 0 120 120" class="w-full h-full overflow-visible gold-glow">
                             <defs>
-                                <!-- 動態水波/高度漸層：由下往上填滿金色 -->
                                 <linearGradient id="goldFillGradient" x1="0%" y1="100%" x2="0%" y2="0%">
-                                    <stop id="grad-stop-gold" offset="0%" stop-color="#fbbf24" />
-                                    <stop id="grad-stop-gold-top" offset="0%" stop-color="#f59e0b" />
-                                    <stop id="grad-stop-empty" offset="0.1%" stop-color="#334155" />
-                                    <stop offset="100%" stop-color="#1e293b" />
+                                    <stop offset="0%" stop-color="#f59e0b" />
+                                    <stop offset="50%" stop-color="#fbbf24" />
+                                    <stop offset="100%" stop-color="#fef08a" />
                                 </linearGradient>
                             </defs>
 
                             <!-- 十字架與會堂輪廓主體 -->
-                            <g stroke="#fbbf24" stroke-width="2.5" stroke-linejoin="round">
+                            <g stroke="#fef08a" stroke-width="2" stroke-linejoin="round">
                                 <!-- 十字架 -->
                                 <path d="M56 8 H64 V18 H74 V25 H64 V36 H56 V25 H46 V18 H56 Z" fill="url(#goldFillGradient)" />
                                 <!-- 尖頂屋頂 -->
@@ -258,53 +353,51 @@
                                 <!-- 會堂主建築體 -->
                                 <rect x="28" y="62" width="64" height="46" rx="2" fill="url(#goldFillGradient)" />
                                 <!-- 拱門大門 -->
-                                <path d="M50 108 V86 A10 10 0 0 1 70 86 V108 Z" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+                                <path d="M50 108 V86 A10 10 0 0 1 70 86 V108 Z" fill="#0f172a" stroke="#fef08a" stroke-width="2" />
                                 <!-- 左右窗戶 -->
-                                <rect x="35" y="72" width="9" height="14" rx="4.5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
-                                <rect x="76" y="72" width="9" height="14" rx="4.5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+                                <rect x="35" y="72" width="9" height="14" rx="4.5" fill="#0f172a" stroke="#fef08a" stroke-width="1.5" />
+                                <rect x="76" y="72" width="9" height="14" rx="4.5" fill="#0f172a" stroke="#fef08a" stroke-width="1.5" />
                                 <!-- 基座台階 -->
                                 <rect x="20" y="108" width="80" height="6" rx="2" fill="url(#goldFillGradient)" />
                             </g>
                         </svg>
-                        <!-- 100% 達成皇冠徽章 -->
-                        <div id="crown-badge" class="hidden absolute -top-3 -right-3 bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded-full shadow-lg border-2 border-white animate-bounce">
-                            100% 榮耀滿溢!
+                        <div class="absolute -top-2.5 -right-2.5 bg-amber-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full shadow border border-white">
+                            🍎 ∞ 無限累積
                         </div>
                     </div>
 
-                    <!-- 右側進度說明與微調按鈕 -->
+                    <!-- 右側統計說明 -->
                     <div class="flex-1 text-white">
-                        <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
-                            <span>祝福累積進度條</span>
-                            <span id="bar-percent-label" class="font-bold text-amber-400">0%</span>
+                        <div class="text-xs text-amber-300 font-bold mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span>榮耀歸給主耶穌</span>
                         </div>
-                        <!-- 進度條 -->
-                        <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-0.5">
-                            <div id="gold-progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
-                        </div>
-                        <p id="milestone-message" class="text-xs text-slate-300 mt-2.5 leading-relaxed">
-                            還差 <strong class="text-amber-400">100</strong> 顆金蘋果即可將大溪教會會堂完全填滿金色！
+                        <p id="milestone-message" class="text-xs text-slate-200 leading-relaxed">
+                            全教會目前已共同投射了 <strong id="apple-count-inline" class="text-amber-400 text-base font-black">0</strong> 顆金蘋果到大溪教會！
                         </p>
-                        <!-- 快速測試模擬不同地點投射 -->
-                        <div class="mt-2.5 flex items-center gap-2">
-                            <button onclick="simulateRemoteBrotherSister()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <button onclick="replayAllTrajectories()" class="text-[11px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-route"></i>
+                                <span>重現全教會投射軌跡</span>
+                            </button>
+                            <button onclick="simulateRemoteBrotherSister()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                <span>模擬弟兄姊妹從遠處投射</span>
+                                <span>模擬遠處投射</span>
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 街道地圖互動區：顯示投射起點與大溪教會終點 -->
+            <!-- 街道地圖互動區：每次開啟自動顯示所有弟兄姊妹的投射軌跡 -->
             <div class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden flex flex-col">
                 <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-map-location-dot text-amber-600"></i>
-                        <h3 class="font-bold text-slate-800 text-sm">大溪街道地圖・祝福投射軌跡</h3>
+                        <h3 class="font-bold text-slate-800 text-sm">大溪街道地圖・全教會祝福投射軌跡</h3>
                     </div>
                     <button onclick="recenterToChurch()" class="text-xs text-amber-700 hover:text-amber-900 font-medium bg-amber-100/80 hover:bg-amber-200/70 px-2.5 py-1 rounded-lg transition">
-                        <i class="fa-solid fa-crosshairs mr-1"></i>回到大溪教會
+                        <i class="fa-solid fa-crosshairs mr-1"></i>總覽所有軌跡
                     </button>
                 </div>
 
@@ -319,7 +412,7 @@
                         </div>
                         <div class="flex items-center gap-1.5 text-slate-600">
                             <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
-                            <span>起點：您收看時的所在位置</span>
+                            <span>起點：全教會弟兄姊妹投射位置 (<span id="trajectory-count-label">0</span> 條軌跡)</span>
                         </div>
                     </div>
                 </div>
@@ -495,6 +588,20 @@
                         </div>
                     </div>
                 </form>
+
+                <!-- 同工後台專屬：查閱弟兄姊妹私密心得內容區 -->
+                <div class="pt-4 border-t border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-envelope-open-text text-amber-600"></i>
+                            <span>同工牧養查閱：弟兄姊妹聽道心得完整內容（僅後台可見）</span>
+                        </h4>
+                        <span id="admin-reflection-count" class="text-[11px] text-slate-500">共 0 則</span>
+                    </div>
+                    <div id="admin-reflection-list" class="space-y-2 max-h-[160px] overflow-y-auto bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                        <div class="text-slate-400 text-center py-2">尚無心得紀錄</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -572,21 +679,21 @@
                     currentUser = cred.user;
                 }
 
-                syncBadge.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-200"></i><span>全教會雲端即時同步中</span>`;
-
-                // 1. 監聽全教會金蘋果總數 (公開共享文件)
+                // 1. 監聽全教會金蘋果總數與聖靈月刊點選數 (公開共享文件)
                 const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'church_stats', 'summary');
                 onSnapshot(statsDocRef, async (snapshot) => {
                     if (!currentUser) return;
                     if (snapshot.exists()) {
                         const data = snapshot.data();
                         appState.appleCount = data.appleCount || 0;
+                        appState.holySpiritClicks = data.holySpiritClicks || 0;
                         updateChurchGoldProgress();
+                        updateHolySpiritUI();
                     } else {
-                        await setDoc(statsDocRef, { appleCount: 0, updatedAt: Date.now() });
+                        await setDoc(statsDocRef, { appleCount: 0, holySpiritClicks: 0, updatedAt: Date.now() });
                     }
                 }, (error) => {
-                    console.error("讀取金蘋果統計失敗:", error);
+                    console.error("讀取統計失敗:", error);
                 });
 
                 // 2. 監聽節目清單 (公開共享集合，於記憶體內排序)
@@ -607,27 +714,7 @@
                             docId: docSnap.id,
                             id: d.videoId,
                             tag: d.tag,
-                            title: d.title,
-                            url: d.url,
-                            desc: d.desc,
-                            createdAt: d.createdAt || 0
-                        });
-                    });
-
-                    // 依照建立時間由新到舊排序，確保最新一期在最上方
-                    loadedEpisodes.sort((a, b) => b.createdAt - a.createdAt);
-
-                    appState.episodes = loadedEpisodes;
-                    const safeIndex = Math.min(appState.currentEpisodeIndex, Math.max(0, loadedEpisodes.length - 1));
-                    selectEpisode(safeIndex, false);
-                    if (isAdminAuthenticated) {
-                        populateAdminEpisodeSelect();
-                    }
-                }, (error) => {
-                    console.error("讀取節目清單失敗:", error);
-                });
-
-                // 3. 監聽弟兄姊妹金蘋果投射動態紀錄
+                // 3. 監聽弟兄姊妹金蘋果投射動態紀錄與座標軌跡
                 const activitiesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'apple_activities');
                 onSnapshot(activitiesColRef, (snapshot) => {
                     if (!currentUser) return;
@@ -637,16 +724,36 @@
                     });
                     logs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
                     if (logs.length > 0) {
-                        appState.recentActivities = logs.slice(0, 20).map(item => ({
+                        appState.recentActivities = logs.slice(0, 50).map(item => ({
                             user: item.user || "主內弟兄姊妹",
                             location: item.location || "大溪區",
+                            coords: Array.isArray(item.coords) && item.coords.length === 2 ? item.coords : null,
                             time: formatRelativeTime(item.timestamp),
                             ep: item.ep || ""
                         }));
                         renderActivityFeed();
+                        renderAllTrajectoriesOnMap();
                     }
                 }, (error) => {
                     console.error("讀取動態紀錄失敗:", error);
+                });
+
+                // 4. 監聽弟兄姊妹聽道心得分享反饋（前台僅顯示誰分享哪一期的一則心得）
+                const reflectionsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'apple_reflections');
+                onSnapshot(reflectionsColRef, (snapshot) => {
+                    if (!currentUser) return;
+                    const list = [];
+                    snapshot.forEach((docSnap) => {
+                        list.push(docSnap.data());
+                    });
+                    list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    appState.reflections = list;
+                    renderReflectionFeed();
+                    if (isAdminAuthenticated) {
+                        renderAdminReflectionList();
+                    }
+                }, (error) => {
+                    console.error("讀取心得分享失敗:", error);
                 });
 
             } catch (err) {
@@ -686,24 +793,26 @@
         let churchMarker = null;
         let userMarker = null;
         let flightPolyline = null;
+        let allTrajectoriesLayer = null;
 
         let appState = {
             appleCount: 0,
-            targetApples: 100,
+            holySpiritClicks: 0,
             currentEpisodeIndex: 0,
             episodes: DEFAULT_EPISODES.map(e => ({ ...e, id: e.videoId })),
             recentActivities: [
-                { user: "田心里・陳弟兄", location: "桃園市大溪區康莊路", time: "雲端同步中", ep: "Ep72" }
-            ]
+                { user: "田心里・陳弟兄", location: "桃園市大溪區康莊路", coords: [24.8805, 121.2872], time: "雲端同步中", ep: "Ep72" }
+            ],
+            reflections: []
         };
 
         // ==========================================
-        // 2. Leaflet 街道地圖初始化
+        // 2. Leaflet 街道地圖初始化與全教會軌跡繪製
         // ==========================================
         function initMap() {
             map = L.map('street-map', {
                 center: DAXI_CHURCH_COORDS,
-                zoom: 15,
+                zoom: 14,
                 zoomControl: true
             });
 
@@ -711,6 +820,8 @@
                 attribution: '&copy; OpenStreetMap contributors',
                 maxZoom: 19
             }).addTo(map);
+
+            allTrajectoriesLayer = L.layerGroup().addTo(map);
 
             const churchIcon = L.divIcon({
                 className: 'church-marker-container',
@@ -727,7 +838,7 @@
                 iconAnchor: [50, 36]
             });
 
-            churchMarker = L.marker(DAXI_CHURCH_COORDS, { icon: churchIcon })
+            churchMarker = L.marker(DAXI_CHURCH_COORDS, { icon: churchIcon, zIndexOffset: 1000 })
                 .addTo(map)
                 .bindPopup(`
                     <div class="text-center p-1">
@@ -735,11 +846,73 @@
                         <div class="text-xs text-slate-600 mt-0.5">${DAXI_CHURCH_ADDRESS}</div>
                     </div>
                 `);
+
+            renderAllTrajectoriesOnMap();
+        }
+
+        // 在地圖上繪製所有弟兄姊妹的投射軌跡
+        function renderAllTrajectoriesOnMap() {
+            if (!map || !allTrajectoriesLayer) return;
+            allTrajectoriesLayer.clearLayers();
+
+            const validPoints = [DAXI_CHURCH_COORDS];
+            let trajCount = 0;
+
+            appState.recentActivities.forEach((item, idx) => {
+                // 若舊資料尚未儲存 coords，依地點名稱給予大溪周邊對應座標以呈現群體合一軌跡
+                let originCoords = item.coords;
+                if (!originCoords) {
+                    const fallback = FALLBACK_DAXI_LOCATIONS[idx % FALLBACK_DAXI_LOCATIONS.length];
+                    originCoords = fallback.coords;
+                }
+
+                validPoints.push(originCoords);
+                trajCount++;
+
+                // 繪製金色祝福軌跡線
+                L.polyline([originCoords, DAXI_CHURCH_COORDS], {
+                    color: '#f59e0b',
+                    weight: 2.5,
+                    opacity: 0.55,
+                    dashArray: '5, 6'
+                }).addTo(allTrajectoriesLayer);
+
+                // 繪製弟兄姊妹起點圓點標記
+                L.circleMarker(originCoords, {
+                    radius: 5.5,
+                    fillColor: '#2563eb',
+                    color: '#ffffff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.9
+                })
+                .bindPopup(`
+                    <div class="text-xs">
+                        <div class="font-bold text-slate-800">🍎 ${item.user}</div>
+                        <div class="text-slate-600">${item.location}</div>
+                        <div class="text-amber-700 mt-0.5">${item.time} 投射金蘋果</div>
+                    </div>
+                `)
+                .addTo(allTrajectoriesLayer);
+            });
+
+            const countLabel = document.getElementById('trajectory-count-label');
+            if (countLabel) countLabel.textContent = trajCount;
+
+            if (validPoints.length > 1) {
+                const bounds = L.latLngBounds(validPoints);
+                map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15, animate: true });
+            }
+        }
+
+        function replayAllTrajectories() {
+            renderAllTrajectoriesOnMap();
+            showToast(`已在地圖上呈現全教會 ${appState.recentActivities.length} 筆祝福投射軌跡！`);
         }
 
         function recenterToChurch() {
             if (map) {
-                map.setView(DAXI_CHURCH_COORDS, 16, { animate: true });
+                renderAllTrajectoriesOnMap();
                 if (churchMarker) churchMarker.openPopup();
             }
         }
@@ -881,6 +1054,7 @@
                 document.getElementById('admin-panel-section').classList.remove('hidden');
                 document.getElementById('admin-panel-section').classList.add('flex');
                 populateAdminEpisodeSelect();
+                renderAdminReflectionList();
             } else {
                 document.getElementById('admin-auth-section').classList.remove('hidden');
                 document.getElementById('admin-panel-section').classList.add('hidden');
@@ -903,6 +1077,7 @@
                 document.getElementById('admin-panel-section').classList.remove('hidden');
                 document.getElementById('admin-panel-section').classList.add('flex');
                 populateAdminEpisodeSelect();
+                renderAdminReflectionList();
                 showToast("驗證成功！歡迎進入同工管理後台。");
             } else {
                 showToast("密碼不正確，請重新輸入（預設密碼為 tjc1917）。");
@@ -1025,46 +1200,142 @@
         }
 
         // ==========================================
-        // 4. 會堂 100% 填滿金色進度更新與紀錄牆
+        // 3.8 聽道心得分享反饋（直存雲端，前台不顯示內容）與《聖靈月刊》點選統計
+        // ==========================================
+        async function handleSubmitReflection(e) {
+            e.preventDefault();
+            const userInput = document.getElementById('reflection-user-name');
+            const contentInput = document.getElementById('reflection-content');
+            const userName = userInput.value.trim() || "主內弟兄姊妹";
+            const contentText = contentInput.value.trim();
+            if (!contentText) return;
+
+            const currentEp = appState.episodes[appState.currentEpisodeIndex];
+            const epLabel = currentEp ? currentEp.tag : "推薦節目";
+
+            const reflectionData = {
+                user: userName,
+                ep: epLabel,
+                content: contentText,
+                timestamp: Date.now()
+            };
+
+            contentInput.value = '';
+
+            if (db && currentUser) {
+                try {
+                    const reflectionsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'apple_reflections');
+                    await addDoc(reflectionsColRef, reflectionData);
+                    showToast(`感謝主！${userName} 的心得已存入雲端（為保護隱私，前台僅顯示分享紀錄）。`);
+                } catch (err) {
+                    console.error("儲存心得失敗:", err);
+                    showToast("心得雲端儲存發生異常，請稍後再試。");
+                }
+            } else {
+                appState.reflections.unshift(reflectionData);
+                renderReflectionFeed();
+                showToast(`已記錄 ${userName} 分享了「${epLabel}」的一則心得！`);
+            }
+        }
+
+        function renderReflectionFeed() {
+            const feedEl = document.getElementById('reflection-feed');
+            if (!feedEl) return;
+
+            if (!appState.reflections || appState.reflections.length === 0) {
+                feedEl.innerHTML = `<div class="text-slate-400 text-center py-1">目前尚無心得分享紀錄，歡迎成為第一位分享感動的弟兄姊妹！</div>`;
+                return;
+            }
+
+            // 嚴格遵守隱私需求：不顯示心得內容，僅顯示誰分享哪一期的一則心得
+            feedEl.innerHTML = appState.reflections.slice(0, 15).map(item => `
+                <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200/70">
+                    <div class="truncate text-slate-700">
+                        <i class="fa-solid fa-heart text-amber-500 mr-1"></i>
+                        <strong class="text-slate-900">${escapeHtml(item.user)}</strong>
+                        <span>分享了</span>
+                        <span class="font-bold text-amber-700">【${escapeHtml(item.ep)}】</span>
+                        <span>的一則心得</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 shrink-0 ml-2">${formatRelativeTime(item.timestamp)}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminReflectionList() {
+            const listEl = document.getElementById('admin-reflection-list');
+            const countEl = document.getElementById('admin-reflection-count');
+            if (!listEl) return;
+
+            const list = appState.reflections || [];
+            if (countEl) countEl.textContent = `共 ${list.length} 則`;
+
+            if (list.length === 0) {
+                listEl.innerHTML = `<div class="text-slate-400 text-center py-2">尚無心得紀錄</div>`;
+                return;
+            }
+
+            listEl.innerHTML = list.map(item => `
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-amber-800">${escapeHtml(item.user)} ・ 【${escapeHtml(item.ep)}】</span>
+                        <span class="text-slate-400">${formatRelativeTime(item.timestamp)}</span>
+                    </div>
+                    <div class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.content)}</div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        async function handleHolySpiritClick() {
+            if (db && currentUser) {
+                try {
+                    const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'church_stats', 'summary');
+                    await updateDoc(statsDocRef, {
+                        holySpiritClicks: increment(1),
+                        updatedAt: Date.now()
+                    });
+                } catch (err) {
+                    console.error("更新聖靈月刊點選數失敗:", err);
+                }
+            } else {
+                appState.holySpiritClicks += 1;
+                updateHolySpiritUI();
+            }
+        }
+
+        function updateHolySpiritUI() {
+            const countEl = document.getElementById('holyspirit-click-count');
+            if (countEl) {
+                countEl.textContent = appState.holySpiritClicks || 0;
+            }
+        }
+
+        // ==========================================
+        // 4. 會堂無限金蘋果計數更新與紀錄牆
         // ==========================================
         function updateChurchGoldProgress() {
             const count = appState.appleCount;
-            const target = appState.targetApples;
-            const percentage = Math.min(100, Math.round((count / target) * 100));
 
             document.getElementById('apple-count-num').textContent = count;
-            document.getElementById('percentage-text').textContent = `目前填滿 ${percentage}%`;
-            document.getElementById('bar-percent-label').textContent = `${percentage}%`;
-            document.getElementById('gold-progress-bar').style.width = `${percentage}%`;
-
-            const stopGold = document.getElementById('grad-stop-gold');
-            const stopGoldTop = document.getElementById('grad-stop-gold-top');
-            const stopEmpty = document.getElementById('grad-stop-empty');
-            const svgEl = document.getElementById('church-progress-svg');
-            const crownBadge = document.getElementById('crown-badge');
-            const milestoneMsg = document.getElementById('milestone-message');
-
-            if (percentage >= 100) {
-                stopGold.setAttribute('offset', '100%');
-                stopGoldTop.setAttribute('offset', '100%');
-                stopEmpty.setAttribute('offset', '100%');
-                svgEl.classList.add('gold-glow');
-                crownBadge.classList.remove('hidden');
-                milestoneMsg.innerHTML = `<span class="text-amber-300 font-bold">感謝主！已集滿 100 顆金蘋果，大溪教會會堂已 100% 閃耀純金榮光！</span>`;
-            } else {
-                stopGold.setAttribute('offset', `${percentage}%`);
-                stopGoldTop.setAttribute('offset', `${percentage}%`);
-                stopEmpty.setAttribute('offset', `${Math.min(100, percentage + 0.5)}%`);
-                const remain = target - count;
-                milestoneMsg.innerHTML = `還差 <strong class="text-amber-400">${remain}</strong> 顆金蘋果即可將大溪教會會堂完全填滿金色！`;
-            }
+            const inlineEl = document.getElementById('apple-count-inline');
+            if (inlineEl) inlineEl.textContent = count;
 
             if (churchMarker) {
                 churchMarker.setPopupContent(`
                     <div class="text-center p-1">
                         <div class="font-bold text-amber-800 text-sm">${DAXI_CHURCH_NAME}</div>
                         <div class="text-xs text-slate-600 mt-0.5">${DAXI_CHURCH_ADDRESS}</div>
-                        <div class="text-xs font-bold text-amber-600 mt-1">目前累積：${count} / 100 顆金蘋果 (${percentage}%)</div>
+                        <div class="text-xs font-bold text-amber-600 mt-1">目前無限累積：${count} 顆金蘋果 🍎</div>
                     </div>
                 `);
             }
@@ -1214,6 +1485,7 @@
                             await addDoc(activitiesColRef, {
                                 user: senderName,
                                 location: addressText,
+                                coords: startCoords,
                                 timestamp: Date.now(),
                                 ep: currentEp ? currentEp.tag : "靈修節目"
                             });
@@ -1226,10 +1498,12 @@
                         appState.recentActivities.unshift({
                             user: senderName,
                             location: addressText,
+                            coords: startCoords,
                             time: "剛剛",
                             ep: currentEp ? currentEp.tag : ""
                         });
                         renderActivityFeed();
+                        renderAllTrajectoriesOnMap();
                     }
 
                     churchMarker.openPopup();
@@ -1405,14 +1679,19 @@
         window.deleteSelectedAdminEpisode = deleteSelectedAdminEpisode;
         window.handleCompleteWatch = handleCompleteWatch;
         window.simulateRemoteBrotherSister = simulateRemoteBrotherSister;
+        window.replayAllTrajectories = replayAllTrajectories;
         window.recenterToChurch = recenterToChurch;
         window.selectEpisode = selectEpisode;
+        window.handleSubmitReflection = handleSubmitReflection;
+        window.handleHolySpiritClick = handleHolySpiritClick;
 
         window.onload = function() {
             initMap();
             renderPlaylist();
             updateChurchGoldProgress();
+            updateHolySpiritUI();
             renderActivityFeed();
+            renderReflectionFeed();
             renderParticlesLoop();
             initCloudSync();
         };
