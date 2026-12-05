@@ -304,10 +304,6 @@
 
         </section>
 
-        <!-- 右側欄位 (5欄)：大溪教會街道地圖、會堂100%填滿金色進度、紀錄日誌 -->
-        <section class="lg:col-span-5 flex flex-col gap-5">
-
-            <!-- 會堂集氣進度與 SVG 漸層填滿卡片 -->
         <!-- 右側欄位 (5欄)：大溪教會街道地圖、會堂無限金蘋果計數、紀錄日誌 -->
         <section class="lg:col-span-5 flex flex-col gap-5">
 
@@ -679,6 +675,8 @@
                     currentUser = cred.user;
                 }
 
+                syncBadge.innerHTML = `<i class="fa-solid fa-cloud-check"></i><span>雲端即時同步中</span>`;
+
                 // 1. 監聽全教會金蘋果總數與聖靈月刊點選數 (公開共享文件)
                 const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'church_stats', 'summary');
                 onSnapshot(statsDocRef, async (snapshot) => {
@@ -714,6 +712,27 @@
                             docId: docSnap.id,
                             id: d.videoId,
                             tag: d.tag,
+                            title: d.title,
+                            url: d.url,
+                            desc: d.desc,
+                            createdAt: d.createdAt || 0
+                        });
+                    });
+
+                    // 依建立時間由新到舊排序，最新一期自動置頂成為主推節目
+                    loadedEpisodes.sort((a, b) => b.createdAt - a.createdAt);
+                    appState.episodes = loadedEpisodes;
+                    if (appState.currentEpisodeIndex >= appState.episodes.length) {
+                        appState.currentEpisodeIndex = 0;
+                    }
+                    selectEpisode(appState.currentEpisodeIndex, false);
+                    if (isAdminAuthenticated) {
+                        populateAdminEpisodeSelect();
+                    }
+                }, (error) => {
+                    console.error("讀取節目清單失敗:", error);
+                });
+
                 // 3. 監聽弟兄姊妹金蘋果投射動態紀錄與座標軌跡
                 const activitiesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'apple_activities');
                 onSnapshot(activitiesColRef, (snapshot) => {
