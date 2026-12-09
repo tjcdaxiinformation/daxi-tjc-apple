@@ -188,84 +188,84 @@
                             <span>已完成收看・投射金蘋果</span>
                         </button>
                     </div>
+                <!-- 核心視覺：銀網子盛裝金蘋果 SVG + 無限計數面板（箴言 25:11） -->
+                <div class="bg-slate-900 rounded-2xl p-4 flex items-center gap-5 border border-slate-800 shadow-inner">
+                    <!-- 銀網子裡的金蘋果 SVG -->
+                    <div class="relative w-28 h-28 shrink-0 flex items-center justify-center bg-slate-800/80 rounded-xl border border-slate-500/50 p-2">
+                        <svg id="church-progress-svg" viewBox="0 0 120 120" class="w-full h-full overflow-visible gold-glow">
+                            <defs>
+                                <linearGradient id="goldAppleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a" />
+                                    <stop offset="45%" stop-color="#fbbf24" />
+                                    <stop offset="100%" stop-color="#d97706" />
+                                </linearGradient>
+                                <linearGradient id="silverMeshGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff" />
+                                    <stop offset="40%" stop-color="#e2e8f0" />
+                                    <stop offset="80%" stop-color="#94a3b8" />
+                                    <stop offset="100%" stop-color="#cbd5e1" />
+                                </linearGradient>
+                            </defs>
 
-                    <!-- 新增：聽過節目後，弟兄姊妹心得分享反饋留言板（隱私保護：僅顯示誰分享哪一期的一則心得） -->
-                    <div class="mt-4 bg-slate-50 border border-slate-200/90 rounded-2xl p-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                                <i class="fa-solid fa-feather-pointed text-amber-600"></i>
-                                <span>聽道心得分享反饋（直存雲端・隱私保護）</span>
-                            </h4>
-                            <a href="https://drive.google.com/drive/folders/1vazedBsENEYyxHrytNeVnYqdjczmBaip?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-700 hover:underline flex items-center gap-1">
-                                <i class="fa-brands fa-google-drive"></i>
-                                <span>教會雲端資料夾</span>
-                            </a>
-                        </div>
-                        <form id="reflection-form" onsubmit="handleSubmitReflection(event)" class="space-y-2.5">
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <input 
-                                    type="text" 
-                                    id="reflection-user-name" 
-                                    required
-                                    placeholder="您的稱呼（如：田心里・陳弟兄）"
-                                    class="sm:col-span-1 px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none text-xs">
-                                <input 
-                                    type="text" 
-                                    id="reflection-content" 
-                                    required
-                                    placeholder="寫下聽完本集節目的感動或禱告代禱事項（不公開顯示內文）..."
-                                    class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none text-xs">
-                            </div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] text-slate-500">
-                                    <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>為保護隱私，前台僅顯示「誰分享了哪一期的一則心得」
-                                </span>
-                                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5 shrink-0">
-                                    <i class="fa-solid fa-cloud-arrow-up text-amber-400"></i>
-                                    <span>送出心得存至雲端</span>
-                                </button>
-                            </div>
-                        </form>
+                            <!-- 銀網子後方提把與背網 -->
+                            <path d="M24 58 Q60 14 96 58" fill="none" stroke="url(#silverMeshGrad)" stroke-width="3" stroke-linecap="round" />
 
-                        <!-- 心得動態列表（僅顯示誰分享哪一期的一則心得，不顯示內容） -->
-                        <div id="reflection-feed" class="mt-3 pt-2.5 border-t border-slate-200/80 space-y-1.5 max-h-[115px] overflow-y-auto text-xs">
-                            <!-- 由 JavaScript 動態渲染 -->
+                            <!-- 盛裝在銀網子裡的金蘋果群 -->
+                            <!-- 後排左側金蘋果 -->
+                            <g transform="translate(42, 54)">
+                                <circle cx="0" cy="0" r="14" fill="url(#goldAppleGrad)" stroke="#fef08a" stroke-width="1" />
+                                <path d="M0 -13 Q2 -19 6 -18" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" />
+                            </g>
+                            <!-- 後排右側金蘋果 -->
+                            <g transform="translate(78, 54)">
+                                <circle cx="0" cy="0" r="14" fill="url(#goldAppleGrad)" stroke="#fef08a" stroke-width="1" />
+                                <path d="M0 -13 Q-2 -19 -6 -18" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" />
+                            </g>
+                            <!-- 前排中央主金蘋果 -->
+                            <g transform="translate(60, 61)">
+                                <circle cx="0" cy="0" r="17" fill="url(#goldAppleGrad)" stroke="#ffffff" stroke-width="1.2" />
+                                <ellipse cx="-5" cy="-5" rx="3.5" ry="6" transform="rotate(-25 -5 -5)" fill="#ffffff" opacity="0.55" />
+                                <path d="M0 -16 Q3 -23 8 -21" fill="none" stroke="#84cc16" stroke-width="2.2" stroke-linecap="round" />
+                            </g>
+
+                            <!-- 銀網子籃身外框（前半部鏤空銀絲編織） -->
+                            <path d="M18 58 H102 L90 96 C88 102 82 105 75 105 H45 C38 105 32 102 30 96 Z" fill="rgba(226, 232, 240, 0.14)" stroke="url(#silverMeshGrad)" stroke-width="3" stroke-linejoin="round" />
+                            <!-- 銀網子頂部捲邊框 -->
+                            <rect x="15" y="55" width="90" height="6" rx="3" fill="url(#silverMeshGrad)" />
+
+                            <!-- 銀絲交叉網格紋理 -->
+                            <g stroke="url(#silverMeshGrad)" stroke-width="1.8" stroke-linecap="round" opacity="0.92">
+                                <line x1="28" y1="61" x2="48" y2="105" />
+                                <line x1="44" y1="61" x2="66" y2="105" />
+                                <line x1="60" y1="61" x2="82" y2="105" />
+                                <line x1="76" y1="61" x2="92" y2="92" />
+
+                                <line x1="92" y1="61" x2="72" y2="105" />
+                                <line x1="76" y1="61" x2="54" y2="105" />
+                                <line x1="60" y1="61" x2="38" y2="105" />
+                                <line x1="44" y1="61" x2="28" y2="92" />
+
+                                <!-- 橫向銀絲補強 -->
+                                <line x1="23" y1="75" x2="97" y2="75" />
+                                <line x1="27" y1="90" x2="93" y2="90" />
+                            </g>
+
+                            <!-- 銀網子底座 -->
+                            <path d="M40 105 H80 L84 111 H36 Z" fill="url(#silverMeshGrad)" />
+                        </svg>
+                        <div class="absolute -top-2.5 -right-2.5 bg-slate-200 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-full shadow border border-white">
+                            🧺 銀網子・箴25:11
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- 新增專欄：本月《聖靈月刊》靈修推介（喜信網路連結 + 封面圖示 + 僅顯示點選數量） -->
-            <div class="bg-gradient-to-r from-sky-900 via-slate-800 to-slate-900 text-white rounded-2xl shadow-md border border-sky-700/50 p-5 relative overflow-hidden">
-                <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-sky-400/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="flex flex-col sm:flex-row items-center gap-4">
-                    <!-- 本期《聖靈月刊》封面圖示設計 -->
-                    <a href="https://joy.org.tw/holyspirit.php" onclick="handleHolySpiritClick()" target="_blank" rel="noopener noreferrer" class="group relative w-24 h-32 rounded-xl bg-gradient-to-br from-sky-100 via-white to-amber-50 text-slate-900 shadow-lg border-2 border-amber-300/80 p-2.5 flex flex-col justify-between shrink-0 hover:scale-105 transition-transform">
-                        <div class="flex items-center justify-between border-b border-slate-300 pb-1">
-                            <span class="text-[9px] font-black tracking-tighter text-sky-800">真耶穌教會</span>
-                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <!-- 右側統計說明 -->
+                    <div class="flex-1 text-white">
+                        <div class="text-xs text-amber-300 font-bold mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-bible"></i>
+                            <span>金蘋果在銀網子裡（箴 25:11）</span>
                         </div>
-                        <div class="text-center my-auto">
-                            <div class="text-sm font-black text-slate-900 tracking-widest leading-tight">聖靈</div>
-                            <div class="text-xs font-bold text-amber-700 tracking-widest">月刊</div>
-                            <div class="mt-1 text-[8px] text-slate-500 font-medium">HOLY SPIRIT</div>
-                        </div>
-                        <div class="text-[9px] text-center bg-sky-800 text-white rounded py-0.5 font-bold group-hover:bg-amber-600 transition-colors">
-                            本月最新刊期
-                        </div>
-                    </a>
-
-                    <!-- 專欄說明與點選計數 -->
-                    <div class="flex-1 text-center sm:text-left">
-                        <div class="inline-flex items-center gap-1.5 bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">
-                            <i class="fa-solid fa-book-bible text-amber-300"></i>
-                            <span>文字牧養專欄・喜信網路家庭</span>
-                        </div>
-                        <h3 class="font-bold text-lg text-white leading-snug">
-                            閱讀過本月份《聖靈月刊》靈修推介
-                        </h3>
-                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                            歡迎弟兄姊妹點擊前往喜信網路閱讀本月《聖靈月刊》，在真道與聖靈中扎根長進。
+                        <p id="milestone-message" class="text-xs text-slate-200 leading-relaxed">
+                            全教會目前已共同投射了 <strong id="apple-count-inline" class="text-amber-400 text-base font-black">0</strong> 顆金蘋果盛裝於大溪教會的銀網子裡！
                         </p>
                         <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-3">
                             <a href="https://joy.org.tw/holyspirit.php" onclick="handleHolySpiritClick()" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
@@ -427,6 +427,33 @@
 
         </section>
     </main>
+
+    <!-- 頁面最下方：大溪教會 LINE 官網與聚會直播入口 -->
+    <footer class="max-w-7xl mx-auto px-4 pb-8 pt-2">
+        <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 rounded-2xl shadow-lg border border-emerald-500/40 p-5 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 text-center sm:text-left">
+                <div class="w-12 h-12 rounded-2xl bg-[#06C755] text-white flex items-center justify-center text-2xl shadow-md shrink-0 border border-white/30">
+                    <i class="fa-brands fa-line"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <h3 class="font-bold text-base sm:text-lg tracking-wide">真耶穌教會大溪教會 LINE 官網</h3>
+                        <span class="bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm">
+                            <i class="fa-solid fa-tower-broadcast mr-1"></i>上官網收看聚會直播
+                        </span>
+                    </div>
+                    <p class="text-xs text-emerald-100 mt-1">
+                        歡迎弟兄姊妹加入大溪教會官方 LINE，隨時掌握教會消息並「上官網收看聚會直播」！
+                    </p>
+                </div>
+            </div>
+            <a href="https://lin.ee/vS94uhQ" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto bg-white hover:bg-emerald-50 text-emerald-900 font-black text-sm px-5 py-3 rounded-xl shadow-md active:scale-95 transition flex items-center justify-center gap-2 shrink-0">
+                <i class="fa-brands fa-line text-[#06C755] text-lg"></i>
+                <span>前往大溪教會 LINE 官網</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-emerald-700"></i>
+            </a>
+        </div>
+    </footer>
 
     <!-- 手機版底部快捷切換列（僅在手機/平板小螢幕顯示，方便單手快速跳轉查看地圖與節目） -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-30 px-2 py-1.5 flex items-center justify-around">
