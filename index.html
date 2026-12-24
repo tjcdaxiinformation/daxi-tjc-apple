@@ -557,7 +557,7 @@
                     <i class="fa-solid fa-lock text-amber-600 text-base mt-0.5"></i>
                     <div>
                         <div class="font-bold mb-0.5">同工管理驗證</div>
-                        <div>請輸入同工管理密碼以編輯各期節目的導讀內容、標題或刪除節目。（預設密碼：<code class="bg-amber-200/70 px-1.5 py-0.5 rounded font-bold">tjc1917</code>）</div>
+                        <div>請輸入同工管理密碼以編輯各期節目的導讀內容、標題或刪除節目。</div>
                     </div>
                 </div>
                 <form onsubmit="verifyAdminPassword(event)" class="flex gap-2">
@@ -1165,7 +1165,7 @@
                 renderAdminReflectionList();
                 showToast("驗證成功！歡迎進入同工管理後台。");
             } else {
-                showToast("密碼不正確，請重新輸入（預設密碼為 tjc1917）。");
+                showToast("密碼不正確，請重新輸入。");
             }
         }
 
