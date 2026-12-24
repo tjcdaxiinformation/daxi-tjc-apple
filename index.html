@@ -120,7 +120,7 @@
     <!-- 主內容區：雙欄響應式佈局 (手機單欄，桌機左右雙欄) -->
     <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        <!-- 左側欄位 (7欄)：YouTube 播放器、完成收看回饋鍵、節目清單 -->
+        <!-- 左側欄位 (7欄)：YouTube 播放器、完成收看回饋鍵、心得留言板、聖靈月刊、節目清單 -->
         <section class="lg:col-span-7 flex flex-col gap-5">
             
             <!-- 當前推薦節目卡片 -->
@@ -188,97 +188,72 @@
                             <span>已完成收看・投射金蘋果</span>
                         </button>
                     </div>
-                <!-- 核心視覺：銀網子盛裝金蘋果 SVG + 無限計數面板（箴言 25:11） -->
-                <div class="bg-slate-900 rounded-2xl p-4 flex items-center gap-5 border border-slate-800 shadow-inner">
-                    <!-- 銀網子裡的金蘋果 SVG -->
-                    <div class="relative w-28 h-28 shrink-0 flex items-center justify-center bg-slate-800/80 rounded-xl border border-slate-500/50 p-2">
-                        <svg id="church-progress-svg" viewBox="0 0 120 120" class="w-full h-full overflow-visible gold-glow">
-                            <defs>
-                                <linearGradient id="goldAppleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#fef08a" />
-                                    <stop offset="45%" stop-color="#fbbf24" />
-                                    <stop offset="100%" stop-color="#d97706" />
-                                </linearGradient>
-                                <linearGradient id="silverMeshGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#ffffff" />
-                                    <stop offset="40%" stop-color="#e2e8f0" />
-                                    <stop offset="80%" stop-color="#94a3b8" />
-                                    <stop offset="100%" stop-color="#cbd5e1" />
-                                </linearGradient>
-                            </defs>
 
-                            <!-- 銀網子後方提把與背網 -->
-                            <path d="M24 58 Q60 14 96 58" fill="none" stroke="url(#silverMeshGrad)" stroke-width="3" stroke-linecap="round" />
-
-                            <!-- 盛裝在銀網子裡的金蘋果群 -->
-                            <!-- 後排左側金蘋果 -->
-                            <g transform="translate(42, 54)">
-                                <circle cx="0" cy="0" r="14" fill="url(#goldAppleGrad)" stroke="#fef08a" stroke-width="1" />
-                                <path d="M0 -13 Q2 -19 6 -18" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" />
-                            </g>
-                            <!-- 後排右側金蘋果 -->
-                            <g transform="translate(78, 54)">
-                                <circle cx="0" cy="0" r="14" fill="url(#goldAppleGrad)" stroke="#fef08a" stroke-width="1" />
-                                <path d="M0 -13 Q-2 -19 -6 -18" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" />
-                            </g>
-                            <!-- 前排中央主金蘋果 -->
-                            <g transform="translate(60, 61)">
-                                <circle cx="0" cy="0" r="17" fill="url(#goldAppleGrad)" stroke="#ffffff" stroke-width="1.2" />
-                                <ellipse cx="-5" cy="-5" rx="3.5" ry="6" transform="rotate(-25 -5 -5)" fill="#ffffff" opacity="0.55" />
-                                <path d="M0 -16 Q3 -23 8 -21" fill="none" stroke="#84cc16" stroke-width="2.2" stroke-linecap="round" />
-                            </g>
-
-                            <!-- 銀網子籃身外框（前半部鏤空銀絲編織） -->
-                            <path d="M18 58 H102 L90 96 C88 102 82 105 75 105 H45 C38 105 32 102 30 96 Z" fill="rgba(226, 232, 240, 0.14)" stroke="url(#silverMeshGrad)" stroke-width="3" stroke-linejoin="round" />
-                            <!-- 銀網子頂部捲邊框 -->
-                            <rect x="15" y="55" width="90" height="6" rx="3" fill="url(#silverMeshGrad)" />
-
-                            <!-- 銀絲交叉網格紋理 -->
-                            <g stroke="url(#silverMeshGrad)" stroke-width="1.8" stroke-linecap="round" opacity="0.92">
-                                <line x1="28" y1="61" x2="48" y2="105" />
-                                <line x1="44" y1="61" x2="66" y2="105" />
-                                <line x1="60" y1="61" x2="82" y2="105" />
-                                <line x1="76" y1="61" x2="92" y2="92" />
-
-                                <line x1="92" y1="61" x2="72" y2="105" />
-                                <line x1="76" y1="61" x2="54" y2="105" />
-                                <line x1="60" y1="61" x2="38" y2="105" />
-                                <line x1="44" y1="61" x2="28" y2="92" />
-
-                                <!-- 橫向銀絲補強 -->
-                                <line x1="23" y1="75" x2="97" y2="75" />
-                                <line x1="27" y1="90" x2="93" y2="90" />
-                            </g>
-
-                            <!-- 銀網子底座 -->
-                            <path d="M40 105 H80 L84 111 H36 Z" fill="url(#silverMeshGrad)" />
-                        </svg>
-                        <div class="absolute -top-2.5 -right-2.5 bg-slate-200 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-full shadow border border-white">
-                            🧺 銀網子・箴25:11
+                    <!-- 聽道心得分享反饋（直存雲端・隱私保護不顯示內容） -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-feather-pointed text-amber-600"></i>
+                                <span>聽道心得分享反饋（直存雲端・隱私保護）</span>
+                            </h3>
+                            <a href="https://drive.google.com/drive/folders/1vazedBsENEYyxHrytNeVnYqdjczmBaip?usp=sharing" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-700 hover:underline flex items-center gap-1">
+                                <i class="fa-brands fa-google-drive"></i>
+                                <span>教會雲端資料夾</span>
+                            </a>
+                        </div>
+                        <form onsubmit="handleSubmitReflection(event)" class="space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input type="text" id="reflection-user-name" placeholder="您的稱呼（如：田心里・陳弟兄）" class="sm:col-span-1 px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-amber-500 outline-none text-xs bg-slate-50/70">
+                                <input type="text" id="reflection-content" required placeholder="寫下聽完本集節目的感動或禱告代禱事項（不公開顯示內文）..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-amber-500 outline-none text-xs bg-slate-50/70">
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-400">
+                                    <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>為保護隱私，前台僅顯示「誰分享了哪一期的一則心得」
+                                </span>
+                                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition shrink-0 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i>
+                                    <span>送出心得存至雲端</span>
+                                </button>
+                            </div>
+                        </form>
+                        <div id="reflection-feed" class="mt-3 space-y-1.5 max-h-[120px] overflow-y-auto text-xs pr-1">
+                            <!-- 隱私心得紀錄 -->
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <!-- 右側統計說明 -->
-                    <div class="flex-1 text-white">
-                        <div class="text-xs text-amber-300 font-bold mb-1 flex items-center gap-1.5">
-                            <i class="fa-solid fa-book-bible"></i>
-                            <span>金蘋果在銀網子裡（箴 25:11）</span>
-                        </div>
-                        <p id="milestone-message" class="text-xs text-slate-200 leading-relaxed">
-                            全教會目前已共同投射了 <strong id="apple-count-inline" class="text-amber-400 text-base font-black">0</strong> 顆金蘋果盛裝於大溪教會的銀網子裡！
-                        </p>
-                        <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                            <a href="https://joy.org.tw/holyspirit.php" onclick="handleHolySpiritClick()" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-book-open-reader"></i>
-                                <span>前往喜信網路閱讀本月刊期</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                            </a>
-                            <div class="bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
-                                <i class="fa-solid fa-hand-pointer text-amber-300"></i>
-                                <span class="text-slate-200">累計點選閱讀：</span>
-                                <strong id="holyspirit-click-count" class="text-amber-300 font-black text-sm">0</strong>
-                                <span class="text-slate-300">次</span>
-                            </div>
+            <!-- 本月《聖靈月刊》靈修推介專欄 -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 rounded-2xl shadow-md border border-amber-500/30 p-4 text-white flex flex-col sm:flex-row items-center gap-4">
+                <div class="w-24 h-32 rounded-xl bg-gradient-to-b from-amber-50 to-white border-2 border-amber-300 shadow-lg shrink-0 flex flex-col items-center justify-between p-2 text-center">
+                    <div class="w-full flex items-center justify-between text-[9px] font-bold text-amber-800 border-b border-amber-200 pb-1">
+                        <span>真耶穌教會</span>
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    </div>
+                    <div class="my-auto">
+                        <div class="text-sm font-black text-slate-900 tracking-wider leading-tight">聖靈<br><span class="text-amber-700">月刊</span></div>
+                        <div class="text-[8px] text-slate-500 mt-1 font-bold tracking-widest">HOLY SPIRIT</div>
+                    </div>
+                    <div class="w-full bg-amber-700 text-white text-[9px] font-bold py-0.5 rounded">本月最新刊期</div>
+                </div>
+                <div class="flex-1 text-center sm:text-left">
+                    <div class="inline-flex items-center gap-1.5 bg-amber-500/20 border border-amber-300/30 text-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1.5">
+                        <i class="fa-solid fa-book-bible"></i>
+                        <span>文字牧養專欄・喜信網路家庭</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold leading-snug">閱讀過本月份《聖靈月刊》靈修推介</h3>
+                    <p class="text-xs text-slate-300 mt-1">歡迎弟兄姊妹點擊前往喜信網路閱讀本月《聖靈月刊》，在真道與聖靈中扎根長進。</p>
+                    <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                        <a href="https://joy.org.tw/holyspirit.php" onclick="handleHolySpiritClick()" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-open-reader"></i>
+                            <span>前往喜信網路閱讀本月刊期</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                        <div class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-hand-pointer text-amber-300"></i>
+                            <span class="text-slate-200">累計點選閱讀：</span>
+                            <strong id="holyspirit-click-count" class="text-amber-300 font-black text-sm">0</strong>
+                            <span class="text-slate-300">次</span>
                         </div>
                     </div>
                 </div>
@@ -304,10 +279,10 @@
 
         </section>
 
-        <!-- 右側欄位 (5欄)：大溪教會街道地圖、會堂無限金蘋果計數、紀錄日誌 -->
+        <!-- 右側欄位 (5欄)：大溪教會街道地圖、銀網子金蘋果計數、紀錄日誌 -->
         <section class="lg:col-span-5 flex flex-col gap-5">
 
-            <!-- 會堂集氣計數卡片（無限累積模式，純金閃耀會堂） -->
+            <!-- 會堂集氣計數卡片（無限累積模式，銀網子盛裝金蘋果） -->
             <div class="bg-white rounded-2xl shadow-md border border-amber-200/80 p-5 relative overflow-hidden">
                 <!-- 裝飾背景光暈 -->
                 <div class="absolute -right-10 -top-10 w-40 h-40 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"></div>
@@ -327,49 +302,77 @@
                     </div>
                 </div>
 
-                <!-- 核心視覺：純金榮光會堂 SVG + 無限計數面板 -->
+                <!-- 核心視覺：銀網子盛裝金蘋果 SVG + 無限計數面板（箴言 25:11） -->
                 <div class="bg-slate-900 rounded-2xl p-4 flex items-center gap-5 border border-slate-800 shadow-inner">
-                    <!-- 純金填滿的大溪教會會堂 SVG -->
-                    <div class="relative w-28 h-28 shrink-0 flex items-center justify-center bg-slate-800/80 rounded-xl border border-amber-500/40 p-2">
+                    <!-- 銀網子裡的金蘋果 SVG -->
+                    <div class="relative w-28 h-28 shrink-0 flex items-center justify-center bg-slate-800/80 rounded-xl border border-slate-500/50 p-2">
                         <svg id="church-progress-svg" viewBox="0 0 120 120" class="w-full h-full overflow-visible gold-glow">
                             <defs>
-                                <linearGradient id="goldFillGradient" x1="0%" y1="100%" x2="0%" y2="0%">
-                                    <stop offset="0%" stop-color="#f59e0b" />
-                                    <stop offset="50%" stop-color="#fbbf24" />
-                                    <stop offset="100%" stop-color="#fef08a" />
+                                <linearGradient id="goldAppleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a" />
+                                    <stop offset="45%" stop-color="#fbbf24" />
+                                    <stop offset="100%" stop-color="#d97706" />
+                                </linearGradient>
+                                <linearGradient id="silverMeshGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff" />
+                                    <stop offset="40%" stop-color="#e2e8f0" />
+                                    <stop offset="80%" stop-color="#94a3b8" />
+                                    <stop offset="100%" stop-color="#cbd5e1" />
                                 </linearGradient>
                             </defs>
 
-                            <!-- 十字架與會堂輪廓主體 -->
-                            <g stroke="#fef08a" stroke-width="2" stroke-linejoin="round">
-                                <!-- 十字架 -->
-                                <path d="M56 8 H64 V18 H74 V25 H64 V36 H56 V25 H46 V18 H56 Z" fill="url(#goldFillGradient)" />
-                                <!-- 尖頂屋頂 -->
-                                <polygon points="60,34 20,62 100,62" fill="url(#goldFillGradient)" />
-                                <!-- 會堂主建築體 -->
-                                <rect x="28" y="62" width="64" height="46" rx="2" fill="url(#goldFillGradient)" />
-                                <!-- 拱門大門 -->
-                                <path d="M50 108 V86 A10 10 0 0 1 70 86 V108 Z" fill="#0f172a" stroke="#fef08a" stroke-width="2" />
-                                <!-- 左右窗戶 -->
-                                <rect x="35" y="72" width="9" height="14" rx="4.5" fill="#0f172a" stroke="#fef08a" stroke-width="1.5" />
-                                <rect x="76" y="72" width="9" height="14" rx="4.5" fill="#0f172a" stroke="#fef08a" stroke-width="1.5" />
-                                <!-- 基座台階 -->
-                                <rect x="20" y="108" width="80" height="6" rx="2" fill="url(#goldFillGradient)" />
+                            <!-- 銀網子後方提把與背網 -->
+                            <path d="M24 58 Q60 14 96 58" fill="none" stroke="url(#silverMeshGrad)" stroke-width="3" stroke-linecap="round" />
+
+                            <!-- 盛裝在銀網子裡的金蘋果群 -->
+                            <g transform="translate(42, 54)">
+                                <circle cx="0" cy="0" r="14" fill="url(#goldAppleGrad)" stroke="#fef08a" stroke-width="1" />
+                                <path d="M0 -13 Q2 -19 6 -18" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" />
                             </g>
+                            <g transform="translate(78, 54)">
+                                <circle cx="0" cy="0" r="14" fill="url(#goldAppleGrad)" stroke="#fef08a" stroke-width="1" />
+                                <path d="M0 -13 Q-2 -19 -6 -18" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" />
+                            </g>
+                            <g transform="translate(60, 61)">
+                                <circle cx="0" cy="0" r="17" fill="url(#goldAppleGrad)" stroke="#ffffff" stroke-width="1.2" />
+                                <ellipse cx="-5" cy="-5" rx="3.5" ry="6" transform="rotate(-25 -5 -5)" fill="#ffffff" opacity="0.55" />
+                                <path d="M0 -16 Q3 -23 8 -21" fill="none" stroke="#84cc16" stroke-width="2.2" stroke-linecap="round" />
+                            </g>
+
+                            <!-- 銀網子籃身外框（前半部鏤空銀絲編織） -->
+                            <path d="M18 58 H102 L90 96 C88 102 82 105 75 105 H45 C38 105 32 102 30 96 Z" fill="rgba(226, 232, 240, 0.14)" stroke="url(#silverMeshGrad)" stroke-width="3" stroke-linejoin="round" />
+                            <rect x="15" y="55" width="90" height="6" rx="3" fill="url(#silverMeshGrad)" />
+
+                            <!-- 銀絲交叉網格紋理 -->
+                            <g stroke="url(#silverMeshGrad)" stroke-width="1.8" stroke-linecap="round" opacity="0.92">
+                                <line x1="28" y1="61" x2="48" y2="105" />
+                                <line x1="44" y1="61" x2="66" y2="105" />
+                                <line x1="60" y1="61" x2="82" y2="105" />
+                                <line x1="76" y1="61" x2="92" y2="92" />
+                                <line x1="92" y1="61" x2="72" y2="105" />
+                                <line x1="76" y1="61" x2="54" y2="105" />
+                                <line x1="60" y1="61" x2="38" y2="105" />
+                                <line x1="44" y1="61" x2="28" y2="92" />
+                                <line x1="23" y1="75" x2="97" y2="75" />
+                                <line x1="27" y1="90" x2="93" y2="90" />
+                            </g>
+
+                            <!-- 銀網子底座 -->
+                            <path d="M40 105 H80 L84 111 H36 Z" fill="url(#silverMeshGrad)" />
                         </svg>
-                        <div class="absolute -top-2.5 -right-2.5 bg-amber-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full shadow border border-white">
-                            🍎 ∞ 無限累積
+                        <div class="absolute -top-2.5 -right-2.5 bg-slate-200 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-full shadow border border-white">
+                            🧺 銀網子・箴25:11
                         </div>
                     </div>
 
                     <!-- 右側統計說明 -->
                     <div class="flex-1 text-white">
                         <div class="text-xs text-amber-300 font-bold mb-1 flex items-center gap-1.5">
-                            <i class="fa-solid fa-sparkles"></i>
-                            <span>榮耀歸給主耶穌</span>
+                            <i class="fa-solid fa-book-bible"></i>
+                            <span>金蘋果在銀網子裡（箴 25:11）</span>
                         </div>
                         <p id="milestone-message" class="text-xs text-slate-200 leading-relaxed">
-                            全教會目前已共同投射了 <strong id="apple-count-inline" class="text-amber-400 text-base font-black">0</strong> 顆金蘋果到大溪教會！
+                            全教會目前已共同投射了 <strong id="apple-count-inline" class="text-amber-400 text-base font-black">0</strong> 顆金蘋果盛裝於大溪教會的銀網子裡！
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-2">
                             <button onclick="replayAllTrajectories(true)" class="text-[11px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
@@ -771,7 +774,8 @@
                     if (appState.currentEpisodeIndex >= appState.episodes.length) {
                         appState.currentEpisodeIndex = 0;
                     }
-                    selectEpisode(appState.currentEpisodeIndex, false);
+                    // 強制同步最新一期的影片封面、標題與導讀
+                    selectEpisode(appState.currentEpisodeIndex, true);
                     if (isAdminAuthenticated) {
                         populateAdminEpisodeSelect();
                     }
@@ -924,7 +928,6 @@
             let trajCount = 0;
 
             appState.recentActivities.forEach((item, idx) => {
-                // 若舊資料尚未儲存 coords，依地點名稱給予大溪周邊對應座標以呈現群體合一軌跡
                 let originCoords = item.coords;
                 if (!originCoords) {
                     const fallback = FALLBACK_DAXI_LOCATIONS[idx % FALLBACK_DAXI_LOCATIONS.length];
@@ -934,7 +937,6 @@
                 validPoints.push(originCoords);
                 trajCount++;
 
-                // 繪製金色祝福軌跡線
                 L.polyline([originCoords, DAXI_CHURCH_COORDS], {
                     color: '#f59e0b',
                     weight: 2.5,
@@ -942,7 +944,6 @@
                     dashArray: '5, 6'
                 }).addTo(allTrajectoriesLayer);
 
-                // 繪製弟兄姊妹起點圓點標記
                 L.circleMarker(originCoords, {
                     radius: 5.5,
                     fillColor: '#2563eb',
@@ -1051,13 +1052,13 @@
 
         function selectEpisode(index, shouldReloadIframe = true) {
             if (!appState.episodes[index]) return;
-            const isSameVideo = appState.currentEpisodeIndex === index && !shouldReloadIframe;
             appState.currentEpisodeIndex = index;
             const ep = appState.episodes[index];
 
             const player = document.getElementById('yt-player');
             const targetSrc = `https://www.youtube.com/embed/${ep.id}?rel=0`;
-            if (!isSameVideo && player.src !== targetSrc) {
+            // 只要目前播放器的網址與目標影片不同，就立即切換為最新影片封面與內容
+            if (shouldReloadIframe && player.src !== targetSrc) {
                 player.src = targetSrc;
             }
             document.getElementById('current-ep-badge').textContent = ep.tag;
@@ -1120,7 +1121,7 @@
                 }
             } else {
                 appState.episodes.unshift({ ...newEpData, id: videoId });
-                selectEpisode(0);
+                selectEpisode(0, true);
                 showToast(`已更新最新推介節目：「${tag}」！`);
             }
         }
@@ -1331,7 +1332,6 @@
                 return;
             }
 
-            // 嚴格遵守隱私需求：不顯示心得內容，僅顯示誰分享哪一期的一則心得
             feedEl.innerHTML = appState.reflections.slice(0, 15).map(item => `
                 <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200/70">
                     <div class="truncate text-slate-700">
@@ -1510,7 +1510,6 @@
         function triggerAppleLaunch(startCoords, addressText, senderName) {
             document.getElementById('user-address-display').textContent = `已定位：${addressText}`;
 
-            // 若在手機或平板單欄模式下，先平滑捲動到街道地圖區塊，讓弟兄姊妹完整看見金蘋果飛進會堂！
             const mapCard = document.getElementById('map-section-card');
             const isMobileOrTablet = window.innerWidth < 1024;
             if (isMobileOrTablet && mapCard) {
@@ -1551,7 +1550,6 @@
                     dashArray: '8, 8'
                 }).addTo(map);
 
-                // 等待地圖縮放完成後，重新讀取精準的螢幕座標發射金蘋果
                 setTimeout(() => {
                     const mapRect = document.getElementById('street-map').getBoundingClientRect();
                     const startPoint = map.latLngToContainerPoint(startCoords);
@@ -1606,7 +1604,6 @@
                 }, 500);
             };
 
-            // 手機模式預留 550ms 讓頁面平滑捲動到位，再啟動地圖縮放與金蘋果飛行
             setTimeout(prepareAndFly, isMobileOrTablet ? 550 : 50);
         }
 
